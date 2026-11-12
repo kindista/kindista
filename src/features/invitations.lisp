@@ -174,9 +174,11 @@
   id)
 
 (defun get-automatic-invitation-reminders ()
-  (when (or *productionp*
-            ; only use on the live server or with test data
-            (< (length *invitation-reminder-timer-index*) 10))
+  (when (and (or (getf *user* :admin)
+                 (server-side-request-p))
+             (or *productionp*
+                 ; only use on the live server or with test data
+                 (< (length *invitation-reminder-timer-index*) 10)))
     (loop for (time . id) in *invitation-reminder-timer-index*
         with now = (get-universal-time)
         while (< (+ (car (db id :times-sent))

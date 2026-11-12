@@ -364,9 +364,11 @@
        (not-found))))
 
 (defun server-side-request-p ()
-  (or (string= (header-in* :x-real-ip) *local-ipv4-address*)
-      (string= (header-in* :x-real-ip) *local-ipv6-address*)
-      (string= (header-in* :x-real-ip) "127.0.0.1")))
+  (let ((ip (header-in* :x-real-ip)))
+    (and ip
+         (or (string= ip *local-ipv4-address*)
+             (and *local-ipv6-address* (string= ip *local-ipv6-address*))
+             (string= ip "127.0.0.1")))))
 
 (defmacro require-test ((test &optional message) &body body)
   `(if ,test

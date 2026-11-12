@@ -455,6 +455,7 @@
                 (prin1 (cons key value) out)
                 (fresh-line out))))
       (fsync out))
+    (sb-posix:chmod (s+ +db-path+ "db-tmp") #o600)
     (rename-file (s+ +db-path+ "db-tmp") "db")
     (when *db-log*
       (close *db-log*)
@@ -462,6 +463,7 @@
                            :if-exists :supersede
                            :if-does-not-exist :create
                            :direction :output))
+      (sb-posix:chmod (s+ +db-path+ "db-log") #o600)
       (fsync *db-log*))))
 
 (defun initialize-db ()
@@ -472,6 +474,7 @@
         (with-open-file (out (s+ +db-path+ "db")
                              :direction :output
                              :if-does-not-exist :create)
+          (sb-posix:chmod (s+ +db-path+ "db") #o600)
           (prin1 now out)
           (fresh-line out)
           (prin1 (list 0 :type :person
