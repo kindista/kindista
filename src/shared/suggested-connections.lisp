@@ -202,6 +202,7 @@ Sorts them according to a rubric that takes into account if they are following t
                    (:div :class "side-sug-content"
                     (:form :class "float-right"
                           :method "post" :action "/people/suggested"
+                          (str (csrf-html))
                           (htm
                             (:input :type "hidden"
                                     :name "remove"
@@ -224,6 +225,7 @@ Sorts them according to a rubric that takes into account if they are following t
                                 (str (db (rand-from-list it) :name)))))))
 
                   (:form :method "post" :action "/contacts" :class "add-sug"
+                    (str (csrf-html))
                     (htm
                       (:input :type "hidden"
                               :name "add"

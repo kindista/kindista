@@ -531,6 +531,7 @@
             (:form :method "post"
                    :action (strcat "/requests/" id "/matchmaker")
                    :class "matchmaker"
+              (str (csrf-html))
               (:input :type "hidden" :name "k" :value (get-parameter "k"))
               (:input :type "hidden" :name "email" :value (get-parameter "email"))
 
@@ -669,6 +670,7 @@
                                   request-id
                                   "/matchmaker")
                   :class "float-right"
+                   (str (csrf-html))
                   (:button :type "submit"
                    :name "hide-match"
                    :class "red simple-link"
@@ -717,6 +719,7 @@
 
        (:div :class "actions"
         (:form :method "post" :action url
+          (str (csrf-html))
          (:input :type "hidden" :name "next" :value (request-uri*))
          (when reply-p
            (htm (:input :type "hidden" :name "match" :value offer-id))
@@ -761,6 +764,7 @@
            (:form :method "post"
             :action (strcat "/requests/" request-id "/matchmaker")
             :class "float-right"
+             (str (csrf-html))
             (:button :type "submit"
              :name "hide-match"
              :class "red simple-link"
@@ -794,6 +798,7 @@
         (str (activity-icons :hearts (length (getf offer :loved-by))
                              :url url))
         (:form :method "post" :action url
+          (str (csrf-html))
          (:input :type "hidden" :name "next" :value (request-uri*))
          (when reply
            (htm (:input :type "hidden" :name "match" :value request-id))

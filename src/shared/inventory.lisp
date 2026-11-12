@@ -853,6 +853,7 @@
   (html
     (:div :class "item simple-inventory-entry"
       (:form :method "post" :action (s+ "/" type "s/new")
+        (str (csrf-html))
         (:input :type "hidden"
                 :name "next"
                 :value (script-name*))
@@ -897,6 +898,7 @@
        (:form :class "post-next"
               :method "post"
               :action action
+         (str (csrf-html))
          (awhen next
            (htm (:input :type "hidden" :name "next" :value it)))
          (awhen groupid
@@ -1335,6 +1337,7 @@
               (str (html-text it)))))
         (:div :class "reply item"
           (:form :method "post" :action url
+            (str (csrf-html))
             (:input :type "hidden" :name "next" :value next)
             (:input :type "hidden" :name "match" :value match)
             (:input :type "hidden" :name "action-type" :value action-type)

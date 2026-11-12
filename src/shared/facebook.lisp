@@ -257,6 +257,7 @@
       (:form :method "post"
        :action "/settings/social"
        :class "inline-block"
+       (str (csrf-html))
        (:input :type "hidden" :name "next" :value next)
        (:button :class "simple-link red bold"
         :type "submit"
@@ -900,6 +901,7 @@
                                        :show-actions nil)))
 
        (:form :method "post" :action (strcat "/gratitude/" gratitude-id)
+         (str (csrf-html))
          (:fieldset
            (:legend (str page-title))
            (dolist (pair fb-gratitude-subjects)

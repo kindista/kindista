@@ -62,6 +62,7 @@
            :class (or class "submit-image")
            :action action
            :enctype "multipart/form-data"
+      (str (csrf-html))
       (:input :type "hidden" :name "next" :value next)
       (when on (htm (:input :type "hidden" :name "on" :value on)))
       (:label :for input-id (str button))
@@ -158,6 +159,7 @@
                          (getf *user* :admin))
                  (htm
                    (:form :method "post" :action (strcat "/image/" image-id)
+                     (str (csrf-html))
                      (:input :type "hidden" :name "item-id" :value item-id)
                      (:input :type "hidden" :name "next" :value (script-name*))
                      (:button :class "simple-link green"

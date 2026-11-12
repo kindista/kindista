@@ -65,6 +65,7 @@
                  :button-text "Use Facebook to sign up for Kindista"))
           (str *or-divider*)))
       (:form :method "POST" :action "/signup" :id "signup-form"
+        (str (csrf-html))
        (:label :for "name" "Full Name")
        (:input :type "text" :id "name" :name "name" :value name)
        (:br)
@@ -95,6 +96,7 @@
       (:p "Your email address is: " (:strong (str email)))
       (:p "You will be able to change it or add additional email addresses on the Settings page after you sign up.")
       (:form :method "POST" :action "/signup" :id "signup-form"
+        (str (csrf-html))
        (:input :type "hidden" :name "token" :value token)
        (:input :type "hidden" :name "email" :value email)
        (unless (eq host +kindista-id+)
@@ -166,6 +168,7 @@
          (htm
            (:div
              (:form :method "post" :action "/signup"
+               (str (csrf-html))
               (:input :type "hidden" :name "invite-id" :value invite-id)
               (:input :type "hidden" :name "email" :value email)
               (:button :type "submit"

@@ -36,6 +36,7 @@
             (:h3 "Welcome back!")
             (:div :id "login-form"
               (:form :method "POST" :action "/login" :class "login"
+                (str (csrf-html))
                 (awhen (get-parameter "retry")
                   (htm (:p :class "error" "The email/username or password was incorrect.")
                        (unless (string= it "")
@@ -181,7 +182,7 @@
                   (url-compose "/login" "next" (url-encode next))
                   "/login")))))
 
-(defun get-logout ()
+(defun post-logout ()
   (notice :logout)
   (delete-token-cookie)
   (see-other "/"))

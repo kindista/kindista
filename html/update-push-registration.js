@@ -22,7 +22,8 @@ window.addEventListener('load', function() {
          credentials: 'include',
          headers: {
            'Accept': 'application/json',
-           'Content-Type': 'application/json'
+           'Content-Type': 'application/json',
+           'X-CSRF-Token': csrfToken()
          },
          body: JSON.stringify(subscriptionJSON)
          })
@@ -48,3 +49,8 @@ window.addEventListener('load', function() {
     })
    }
 });
+
+function csrfToken() {
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.content : '';
+}

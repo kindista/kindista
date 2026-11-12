@@ -364,6 +364,7 @@
     (:div :class "post-gratitude item"
      (:h4 "Do you have gratitude to share for " (str (getf entity :name)) "?")
      (:form :method "post" :action "/gratitude/new"
+       (str (csrf-html))
        (unless (or post-as (member *userid* (getf entity :admins)))
          (awhen (groups-with-user-as-admin)
            (htm
@@ -436,6 +437,7 @@
           (:form :method "post"
                  :action (or existing-url "/gratitude/new")
                  :class "recipients"
+            (str (csrf-html))
            (:fieldset
              (:legend "About:")
              (:ul :id "recipients"
@@ -583,6 +585,7 @@
        (:h2 "Who would you like to write about?")
        (:h3 "Search for a person or group")
        (:form :method "post" :class "new-gratitude" :action "/gratitude/new"
+         (str (csrf-html))
          (:input :type "text" :name "name")
          (:div :class "inline-block"
            (:button :type "submit"
@@ -621,6 +624,7 @@
              (:p :class "small"
               "They will get an email with your statement of gratitude and an invitation to join Kindista.  When they join, your gratitude will be added to their reputation.")
              (:form :method "post" :action "/gratitude/new"
+               (str (csrf-html))
               (:input :type "hidden" :name "invitation-recipient" :value "on")
               (:label :for "invitation-name"
                       :class (when (eq error-field :invitation-name)
@@ -658,6 +662,7 @@
        (:form :method "post"
               :action "/gratitude/new"
               :class "recipients"
+         (str (csrf-html))
          (:input :type "hidden" :name "invitation-name" :value name)
          (:input :type "hidden" :name "invitation-email" :value email)
          (:input :type "hidden" :name "invitation-gratitude" :value "on")

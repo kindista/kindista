@@ -56,6 +56,7 @@
               "<div class=\"flash err\"><span>~a~a</span></div>"
               (s+ "The Kindista mail system has crashed! We need your help. No one is able to receive messages now. Mail System Queue: " (write-to-string mailbox-count))
               (html (htm (:form :method "post" :action "/admin/mail-system"
+                           (str (csrf-html))
                 (:button :type "submit"
                          :class "yes"
                          :name "reboot-notice-thread"
@@ -206,6 +207,55 @@
   `(let ((*token* (or *token* (check-token-cookie) (start-token))))
      ,@body))
 
+;; CSRF protection
+;;
+;; Each session (token) carries a random secret in its session-data plist.
+;; Every Kindista form that POSTs includes it as a hidden field, and
+;; JavaScript POSTs send it in the X-CSRF-Token header.
+;; acceptor-dispatch-request rejects POSTs that don't echo it back.
+
+(defparameter *csrf-exempt-paths*
+  '("/publish-facebook"     ; server-side only; requires server-side-request-p
+    "/uninstall-facebook")  ; Facebook callback; verifies signed_request HMAC
+  "POST paths that cannot carry a Kindista CSRF token and authenticate
+   the request some other way.")
+
+(defun csrf-token ()
+  "Return the current session's CSRF secret, creating it on first use."
+  (with-token
+    (or (getf (token-session-data *token*) :csrf-token)
+        (setf (getf (token-session-data *token*) :csrf-token)
+              (random-password 30)))))
+
+(defun csrf-html ()
+  "Hidden form field carrying the session's CSRF secret."
+  (html (:input :type "hidden" :name "csrf-token" :value (csrf-token))))
+
+(defun valid-csrf-token-p ()
+  (let ((expected (and *token*
+                       (getf (token-session-data *token*) :csrf-token)))
+        (submitted (or (post-parameter "csrf-token")
+                       (header-in* :x-csrf-token))))
+    (and (stringp expected)
+         (stringp submitted)
+         (plusp (length expected))
+         (string= expected submitted))))
+
+(defun csrf-exempt-p ()
+  (member (script-name*) *csrf-exempt-paths* :test #'string=))
+
+(defun reject-invalid-csrf ()
+  (flash "This form has expired or was submitted from another site. Please try again."
+         :error t)
+  (let ((referer (referer)))
+    ;; only bounce back to our own pages
+    (see-other (if (and referer
+                        (or (eql 0 (search +base-url+ referer))
+                            (and (not *productionp*)
+                                 (scan "^https?://(localhost|127\\.0\\.0\\.1)[:/]" referer))))
+                 referer
+                 "/home"))))
+
 (defun start-token (&aux (now (get-universal-time)))
   (with-locked-hash-table (*tokens*)
     (do (cookie-value)
@@ -335,7 +385,7 @@
          ((getf *user* :banned)
           (progn
             (flash "This account has been suspended for posting inappropriate content or otherwise violating Kindista's Terms of Use.  If you believe this to be an error please email us so we can resolve this issue." :error t)
-            (get-logout)))
+            (post-logout)))
 
          ((and ,require-email
                (not (car (getf *user* :emails))))
@@ -452,9 +502,15 @@
                                              "/settings/social")
                                     15)
                                    (t 10)))
-                               (unwind-protect
-                                 (apply (fdefinition rule-function) (coerce results 'list))
-                                 (unschedule-timer timer)))))
+                               (if (and (member method '(:post :put))
+                                        (not (csrf-exempt-p))
+                                        (not (valid-csrf-token-p)))
+                                 (progn
+                                   (unschedule-timer timer)
+                                   (reject-invalid-csrf))
+                                 (unwind-protect
+                                   (apply (fdefinition rule-function) (coerce results 'list))
+                                   (unschedule-timer timer))))))
                     (finally
                       (setf (return-code*) +http-method-not-allowed+)
                       "that method is not permitted on this URL")))))))
@@ -633,6 +689,7 @@
       (when hide
         (htm
           (:form :method "post" :action "/settings"
+            (str (csrf-html))
             (:button :class "corner" :type "submit" :name "help" :value "0" "[ hide help text ]"))))
       (str content))))
 
@@ -649,6 +706,7 @@
         (:meta :property "og:site_name" :content "Kindista Generosity Network")
         (:meta :property "og:locale" :content "en_US")
         (:meta :name "apple-mobile-web-app-capable" :content "yes") ;hide safari user interface
+        (:meta :name "csrf-token" :content (csrf-token))
         ;(:meta :name "apple-mobile-web-app-status-bar-style" :content "black")
         (:link :rel "stylesheet" :href "/media/style.css")
         (:link :href "//fonts.googleapis.com/css?family=Varela+Round"
@@ -704,6 +762,7 @@
   (html
     (:div :class (s+ (when mobile "mobile ") "login item")
       (:form :method "POST" :action "/login"
+        (str (csrf-html))
         (:label "Email"
           (:input :type "text"
                   :class "username"
@@ -807,7 +866,9 @@
                              (:td
                                (:a :class (when (eq selected :settings) "selected") :href "/settings" "Settings")
                                " &middot; "
-                               (:a :href "/logout" :id "logout" "Log&nbsp;out"))))))
+                               (:form :method "post" :action "/logout" :class "logout"
+                                 (str (csrf-html))
+                                 (:button :type "submit" :id "logout" "Log&nbsp;out")))))))
                      (str (login-box nil)))
 
                    (when *user*
@@ -859,6 +920,7 @@
                    :src (get-image-thumbnail image-id 300 300)
                    :alt type)))
       (:form :method "post" :action url :class "item confirm-delete"
+        (str (csrf-html))
         (awhen item-id
           (htm (:input :type "hidden" :name "item-id" :value it)))
         (awhen next-url
@@ -890,6 +952,7 @@
         (when fine-print
           (htm (:div :class "fine-print" (str fine-print))))
         (:form :method "post" :action url :class "item confirm-delete"
+          (str (csrf-html))
           (awhen item-id
             (htm (:input :type "hidden" :name "item-id" :value it)))
           (awhen next-url

@@ -108,6 +108,7 @@
             (:div :class "item reply"
               (:h4 "post a comment") 
               (:form :method "post" :action (script-name*)
+                (str (csrf-html))
                 (:table :class "post"
                   (:tr
                     (:td (:textarea :cols "150" :rows "4" :name "text"))

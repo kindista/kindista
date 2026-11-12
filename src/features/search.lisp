@@ -704,6 +704,7 @@
 (defun distance-selection-html (next-url &key text class style (search nil))
   (html
     (:form :method "post" :action "/settings" :style style :class class
+      (str (csrf-html))
       (:strong :class (when search "small") (str text))
       (:input :type "hidden" :name "next" :value next-url)
       (str (distance-selection-dropdown (user-distance) :auto-submit t))
@@ -713,6 +714,7 @@
 (defun rdist-selection-html (next-url &key text class)
   (html 
     (:form :method "post" :action "/settings" :class class
+      (str (csrf-html))
       (:strong :class "small" (str text))
       (:input :type "hidden" :name "next" :value next-url)
       (let ((distance (user-rdist)))

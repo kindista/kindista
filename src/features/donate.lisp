@@ -95,6 +95,7 @@
 (defun donate-monthly-1 ()
   (html
     (:form :id "donate" :method "post" :action "/donate"
+      (str (csrf-html))
       (:a :href "/" (:img :src "/media/logo.png"))
       (:input :type "hidden" :name "type" :value "monthly")
       (:h2 "Sign up to make a monthly contribution")
@@ -125,6 +126,7 @@
 (defun donate-once-1 ()
   (html
     (:form :id "donate" :method "post" :action "/donate"
+      (str (csrf-html))
       (:a :href "/" (:img :src "/media/logo.png"))
       (:input :type "hidden" :name "type" :value "once")
       (:h2 "Make a one-time donation supporting Kindista")
@@ -157,6 +159,7 @@
   (with-donate-info
     (html
       (:form :id "donate" :method "post" :action "/donate"
+        (str (csrf-html))
         (:a :href "/" (:img :src "/media/logo.png"))
         (:h2 "Step 2/4")
         (:h3 "Billing address")
@@ -333,6 +336,7 @@
     (html
       (str (stripe-tokenize))
       (:form :id "donate":method "post" :action "/donate" :onsubmit "return tokenize(this);"
+        (str (csrf-html))
         (:a :href "/" (:img :src "/media/logo.png"))
         (:h2 "Step 3/4")
         (:h3 "Credit card info")
@@ -356,6 +360,7 @@
 (defun donate-dialog-4 ()
   (html
     (:form :id "donate" :method "post" :action "/donate"
+      (str (csrf-html))
       (:a :href "/" (:img :src "/media/logo.png"))
       (:h2 "Step 4/4")
       (:h3 "Confirm donation")

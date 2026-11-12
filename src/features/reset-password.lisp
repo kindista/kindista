@@ -35,6 +35,7 @@
                      :class "confirm password"
                      :autocomplete "off"
                      :action "/reset"
+                (str (csrf-html))
                  (:input :type "hidden" :name "email" :value email)
                  (if (and token (not (string= token "")))
                    (htm (:input :type "hidden" :name "token" :value token))
@@ -63,6 +64,7 @@
          (t
           (htm
             (:form :method "post" :class "reset password" :autocomplete "off" :action "/reset"
+              (str (csrf-html))
              (:div
                (:label :for "email" "Please confirm your email address: ")
                (:input :type "text"

@@ -366,6 +366,7 @@
     (html
       (str (message-filter filter))
       (:form :method "post" :action "/messages"
+        (str (csrf-html))
         (:input :type "hidden" :name "filter" :value filter)
         (:div :class "mail card menu"
           (if (string= filter "compost")

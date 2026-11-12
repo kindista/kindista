@@ -58,7 +58,7 @@
     :post post-signup)
 
   ("/logout"
-    :get get-logout)
+    :post post-logout)
 
   ("/login"
     :get get-login

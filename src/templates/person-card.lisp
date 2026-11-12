@@ -68,6 +68,7 @@
           :button
             (html
               (:form :method "post" :action "/contacts"
+                (str (csrf-html))
                 (:input :type "hidden" :name "add" :value id)
                 (:input :type "hidden" :name "next" :value "/people/suggested")
                 (:button :class "yes small" :type "submit"
@@ -76,6 +77,7 @@
           :remove
             (html
               (:form :method "post" :action "/people/suggested" :class "decline-button"
+                (str (csrf-html))
                 (:input :type "hidden" :name "remove" :value id)
                 (:input :type "hidden" :name "next" :value "people/suggested")
                 (:button :class "simple-link gray-text" :type "submit"

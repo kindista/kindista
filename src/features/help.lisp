@@ -107,6 +107,7 @@
         (:div :class "item"
          (:h4 "Ask a question, report a problem, or suggest a new feature:")
          (:form :method "post" :action "/feedback"
+           (str (csrf-html))
            (:table :class "post"
             (:tr
               (:td (:textarea :cols "1000" :rows "4" :name "text"))

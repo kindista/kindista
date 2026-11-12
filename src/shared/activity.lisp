@@ -73,6 +73,7 @@
            (awhen primary-action
              (htm
                (:form :class "primary-action" :method "post" :action url
+                 (str (csrf-html))
                 (:input :type "hidden"
                  :name "next"
                  ;; don't use anchor link. otherwise user can't see
@@ -93,11 +94,13 @@
                  (:div (str (getf it :text)))))))
            (:div :class "actions"
              (:form :method "post" :action (strcat "/love/" id)
+               (str (csrf-html))
                (:input :type "hidden" :name "next" :value next)
                (if (find id (getf *user* :loves))
                  (htm (:input :type "submit" :name "unlove" :value "Loved"))
                  (htm (:input :type "submit" :name "love" :value "Love"))))
              (:form :method "post" :action url
+               (str (csrf-html))
                (:input :type "hidden"
                        :name "next"
                        ;; don't use anchor link. otherwise user can't see
@@ -159,6 +162,7 @@
 
                    (htm
                      (:form :method "post" :action url
+                       (str (csrf-html))
                        " &middot; "
                        (:input :type "submit" :name "publish-facebook" :value "Share on Facebook")
                      )))))

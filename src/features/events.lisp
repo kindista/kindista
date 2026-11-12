@@ -613,6 +613,7 @@
                                    "Create a new event")))
         (:form :method "post"
                :action (or existing-url "/events/new")
+          (str (csrf-html))
          (:input :type "hidden" :name "next" :value (referer))
          (when (and existing-url groups-selected)
            (dolist (group groups-selected)

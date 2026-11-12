@@ -47,6 +47,7 @@
                 :name "broadcast-form"
                 :enctype "multipart/form-data"
                 :method "post"
+           (str (csrf-html))
            (when blog-p
              (htm (:input :type "hidden" :name "blog-p" :value "t")))
            (:div

@@ -159,6 +159,7 @@
           (:p :class "small help-text"
             "Enter a street address and click \"Next\". We'll show you a map to confirm the location.")
           (:form :method "post" :action "/settings/location"
+            (str (csrf-html))
             (:input :type "hidden"
                      :name "next"
                      :value "/home")

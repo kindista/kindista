@@ -152,6 +152,7 @@
           (str (comment-card comment-id))))
 
       (:form :method "post" :action (strcat "/blog/" id)
+        (str (csrf-html))
        (if *user*
          (htm (:label :for "new-comment" "Post a comment")
               (:textarea :name "comment-text" :id "new-comment")

@@ -187,6 +187,7 @@
           (editing
             (htm
               (:form :method "post" :action "/settings"
+                (str (csrf-html))
                 (:input :type "hidden" :name "next" :value (strcat *base-url* "/about"))
                 (awhen groupid
                   (htm (:input :type "hidden" :name "groupid" :value it)))
@@ -413,6 +414,7 @@
                          (eql entity-type :person))
                 (htm
                   (:form :method "post" :action "/conversations/new"
+                    (str (csrf-html))
                     (:input :type "hidden" :name "next" :value (script-name*))
                     (:button :class "yes small" :type "submit" :name "add" :value id "Send a message"))))
 
@@ -430,12 +432,14 @@
                            (:button :class "yes small" :type "submit"  "+add members"))))
                   (memberp
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
+                          (str (csrf-html))
                           (:input :type "hidden" :name "next" :value *base-url*)
                           (:button :class "cancel small" :name "leave-group" :value id :type "submit"
                             (str "Leave group")))))
 
                   ((assoc *userid* (gethash id *group-membership-invitations-index*))
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
+                          (str (csrf-html))
                           (:input :type "hidden" :name "next" :value *base-url*)
                           (:button :class "yes small" :type "submit" :name "accept-group-membership-invitation" :value id
                           (str "Join group")))))
@@ -443,6 +447,7 @@
                   ((and (not pendingp)
                         (not (eql (getf entity :membership-method) :invite-only)))
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
+                          (str (csrf-html))
                           (:input :type "hidden" :name "next" :value *base-url*)
                           (:button :class "yes small" :type "submit" :name "request-membership" :value id
                             (str "Join group")))))))
@@ -450,6 +455,7 @@
               (when *userid*
                 (htm
                   (:form :method "POST" :action "/contacts"
+                    (str (csrf-html))
                     (:input :type "hidden" :name (if is-contact "remove" "add") :value id)
                     (:input :type "hidden" :name "next" :value *base-url*)
                   (:button :class (if is-contact "cancel small" "yes small") :type "submit" (str (if is-contact "Remove from contacts" "Add to contacts")))))))))))))

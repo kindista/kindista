@@ -547,6 +547,7 @@
                   (:form :method "post"
                        :class "invite-member-result"
                        :action (strcat "/groups/" groupid "/invite-members")
+                    (str (csrf-html))
                      (str
                        (person-card
                          (car result)
@@ -564,6 +565,7 @@
           (htm
             (:form :method "post"
                    :action (strcat "/groups/" groupid "/invite-members")
+              (str (csrf-html))
               (:label  "...or invite people by email address:"
                 (:textarea :rows "8"
                            :name "bulk-emails"
@@ -595,6 +597,7 @@
                           (:form :class "member-approval-ui"
                                  :method "post"
                                  :action (strcat "/groups/" groupid "/members")
+                            (str (csrf-html))
                              (:input :type "hidden"
                                      :name "membership-request-id"
                                      :value (cdr request))
@@ -757,6 +760,7 @@
         (:h2 "Create a Kindista profile for your group")
         (:div :class "item create-group"
           (:form :method "post" :action "/groups/new"
+            (str (csrf-html))
             (:div
               (:label :for "new-group-name" "Group name")
               (:input :type "text"
@@ -1018,6 +1022,7 @@
          (:br)
         (str (groups-results-html results))
         (:form :method "post" :action "/groups/new"
+          (str (csrf-html))
             (:input :type "hidden" :name "name" :value (escape-for-html name))
             (:input :type "hidden" :name "lat" :value lat)
             (:input :type "hidden" :name "long" :value long)

@@ -1009,6 +1009,7 @@
                       (htm
                         (:li
                           (:form :method "post" :action "/people/invited"
+                            (str (csrf-html))
                             (:input :type "hidden" :name "invite-id" :value id)
                             (:button :class "yes" :type "submit" :name "resend"
                               (if expired

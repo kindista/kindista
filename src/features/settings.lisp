@@ -103,6 +103,8 @@
               (if form-markup
                 (htm (:form :method method
                             :action action
+                            (when (string-equal method "post")
+                              (str (csrf-html)))
                             (:div :class "content-container"
                               (awhen hidden-input
                                 (str it))
@@ -157,6 +159,7 @@
            (htm (:form :method "post"
                        :action "/settings"
                        :class "activity-image"
+                  (str (csrf-html))
                   (:button :class "simple-link green"
                            :type "submit"
                            :name "rotate-avatar"
@@ -310,6 +313,7 @@
                                                   :long)))
 
               (:form :method "post" :action "/settings/location"
+                (str (csrf-html))
                 (:h3 "Is this location correct?")
                 (:input :type "hidden" :name "next" :value next)
                 (when groupid
@@ -332,6 +336,7 @@
     "password"
     (html
       (:form :method "post" :class "password" :autocomplete "off" :action "/settings"
+        (str (csrf-html))
        (:input :type "hidden" :name "next" :value *base-url*)
        (:div :class "submit-settings"
          (:button :class "yes small" :type "submit" "Change password"))
@@ -423,6 +428,7 @@
            :onsubmit (when (and edit-card-p
                                 (not (post-parameter "cancel")))
                        "return tokenize(this);")
+      (str (csrf-html))
       (:blockquote :id "donate"
         (:input :id "cctoken" :name "token" :type "hidden")
         (if edit-card-p
@@ -535,6 +541,7 @@
           (:p
             (str (account-deactivation-warning-text groupid)))
           (:form :method "post" :action "/settings"
+            (str (csrf-html))
             (:input :type "hidden" :name "next" :value "/settings")
             (when groupid
               (htm (:input :type "hidden" :name "groupid" :value groupid)))
@@ -809,6 +816,7 @@
 "Groups should be an a-list of (groupid . group-name)"
   (html
     (:form :method "post" :action url
+      (str (csrf-html))
       ;; for unsubscribing to email notifications when not logged in
       (awhen (get-parameter-string "k")
         (htm (:input :type "hidden" :name "k" :value it)))

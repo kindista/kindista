@@ -50,6 +50,7 @@
         (:form :method "post"
                :action "/conversations/new"
                :class "recipients"
+          (str (csrf-html))
           (:fieldset :class "recipients"
             (:legend "With:")
             (:ul :id "recipients"
@@ -97,6 +98,7 @@
        (:form :method "post"
               :class "conversation recipients"
               :action "/conversations/new"
+         (str (csrf-html))
          (:button :type "submit" :class "simple-link green" :name "cancel-add" "↩ go back")
          (:h2 "Who would you like to add to the conversation?")
          (:h3 "Search for a person")
@@ -292,6 +294,7 @@
         (:h4 "post a reply")
 
         (:form :method "post" :action (script-name*)
+          (str (csrf-html))
           (:textarea :cols "150" :rows "4" :name "text")
 
           (:div :class (when (eq error :no-reply-type)
@@ -364,6 +367,7 @@
               (:p (:strong "Subject: ") (str (getf it :subject)))
 
               (:form :method "post" :action (strcat "/conversations/" id)
+                (str (csrf-html))
                 (:a :href (strcat "/conversations/" id) "No, I didn't mean it!")
                 (:button :class "yes" :type "submit" :class "submit" :name "leave" "Yes")))
 

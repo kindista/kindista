@@ -377,6 +377,7 @@
     (html
       (:div :class "item create-event"
         (:form :method "post" :action "/invite"
+          (str (csrf-html))
           (:input :type "hidden" :name "text" :value text)
           (:h2 "Sign up for Kindista!")
           (:p "Please enter your email address below. "
@@ -401,6 +402,7 @@
     (html
       (:div :class "item"
         (:form :method "post" :action "/invite"
+          (str (csrf-html))
           (:input :type "hidden" :name "next-url" :value (or next-url (referer)))
           (:h2 "Invite your friends to join Kindista!")
           (:p "You may enter multiple email addresses, separated by commas:")
@@ -418,6 +420,7 @@
       (html
         (:div :class "item confirm-invite"
           (:form :method "post" :action (or url "/invite")
+            (str (csrf-html))
             (:input :type "hidden" :name "next-url" :value next-url)
             (when text
               (htm (:input :type "hidden" :name "text" :value (escape-for-html text))))
@@ -550,6 +553,7 @@
       (html
         (:div :class "item"
           (:form :method "post" :action "/people/invited"
+            (str (csrf-html))
             (:input :type "hidden" :name "invite-id" :value id)
             (:h2 (str (s+ "Resend your invitation to " email)))
             (if message

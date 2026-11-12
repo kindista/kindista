@@ -481,6 +481,7 @@
     (:div :class "item" :id "reply"
       (:h4 "post a reply")
       (:form :method "post" :action (strcat "/transactions/" transaction-id)
+        (str (csrf-html))
         (:textarea :cols "150" :rows "4" :name "text")
         (:div :class (when (eq error :no-reply-type)
                        "error-border"))
@@ -527,6 +528,7 @@
         (unless violates-terms
           (htm
             (:form :method "post" :action url
+              (str (csrf-html))
 
               (str (transaction-button
                      "will-give"
@@ -574,6 +576,7 @@
                    (not violates-terms))
           (htm
             (:form :method "post" :action on-url
+              (str (csrf-html))
              (:input :type "hidden" :name "next" :value url)
              (str (transaction-button
                     "deactivate"

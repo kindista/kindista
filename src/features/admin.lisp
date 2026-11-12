@@ -84,6 +84,7 @@
                           (str (format nil *english-list* (getf data :tags))))
                          (:form :method "post"
                                 :action (strcat "/" type "s/" id)
+                           (str (csrf-html))
                            (:button :type "submit"
                                     :class "cancel"
                                     :name "delete-pending-item"
@@ -125,6 +126,7 @@
                       (:div :class "confirm-invite"
                         (:form :method "post"
                                :action (strcat "/admin/pending-accounts/" id)
+                          (str (csrf-html))
                           (:textarea :cols "150" :rows "5" :name "message" :placeholder "Personal message to this person along with the approval... (optional)")
                           (:p (:strong (:em "Please email the user with the email link above before deleting their account!")))
                           (:button :type "submit"
@@ -260,6 +262,7 @@
                      (:div :class "confirm-invite"
                      (:form :method "post" 
                           :action (strcat "/admin/invite-request/" id)
+                       (str (csrf-html))
                      (:textarea :cols "150" :rows "5" :name "message" :placeholder "Personal message to this person along with the response... (optional)")
                      (:button :type "submit" 
                               :name "delete" 
@@ -298,6 +301,7 @@
           (when (> mailbox-count 0)
             (htm
               (:form :method "post" :action "/admin/mail-system"
+                (str (csrf-html))
                 (:button :type "submit"
                          :class "yes"
                          :name "reboot-notice-thread"

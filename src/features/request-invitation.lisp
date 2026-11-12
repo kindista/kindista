@@ -81,7 +81,8 @@
             (flash "Please tell us a little more about your skills and what you would like to share with your community."))
           (:into
             (flash "Please tell us a little more about what you are into."))))
-      (:div :id "request-invite" :class "settings-item" (:form :method "post" :action "/request-invitation" 
+      (:div :id "request-invite" :class "settings-item" (:form :method "post" :action "/request-invitation"
+                                                          (str (csrf-html))
           (:div
             (:label :for "name" "Full Name")
             (:input :type "text" :name "name" :value name :placeholder "Enter your full name"))

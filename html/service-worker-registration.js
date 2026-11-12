@@ -40,8 +40,14 @@ window.onerror = function(msg, url, lineNo, colNo, error) {
     credentials: 'include',
     headers: {
       'Accept': 'application/json',
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken()
     },
     body: JSON.stringify(errorJSON)
   })
+}
+
+function csrfToken() {
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.content : '';
 }

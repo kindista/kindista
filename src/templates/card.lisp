@@ -26,6 +26,8 @@
 (defun card-button (title url &key next-url (method "GET"))
   (html
     (:form :method method :action url
+      (when (string-equal method "post")
+        (str (csrf-html)))
       (when next-url
         (htm (:input :type "hidden" :name "next" :value next-url)))
       (:input :type "submit" :value title))))
@@ -68,6 +70,7 @@
       (:div :class "actions"
         (str (activity-icons :hearts (length loves) :url url))
         (:form :method "post" :action (strcat "/love/" id)
+          (str (csrf-html))
           (:input :type "hidden" :name "next" :value (script-name*))
           (if (member id (loves *userid*))
             (htm (:input :type "submit" :name "unlove" :value "Loved"))
@@ -93,6 +96,7 @@
               (:div :class "item reply"
                 (:h4 "post a comment")
                 (:form :method "post" :action (strcat "/feedback/" id)
+                  (str (csrf-html))
                   (:table :class "post"
                     (:tr
                       (:td (:textarea :cols "150" :rows "4" :name "text"))
