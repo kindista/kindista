@@ -63,10 +63,22 @@
                                 (gethash *token* *flashes*)))))))
 
 (defun not-found ()
-  (flash "The page you requested could not be found." :error t)
-  (if (equal (fourth (split "/" (referer) :limit 4)) (subseq (script-name*) 1))
-    (see-other "/home")
-    (see-other (or (referer) "/home"))))
+  (with-user
+    (if *userid*
+      (progn
+        (flash "The page you requested could not be found." :error t)
+        (if (equal (fourth (split "/" (referer) :limit 4)) (subseq (script-name*) 1))
+          (see-other "/home")
+          (see-other (or (referer) "/home"))))
+      (progn
+        (setf (return-code*) +http-not-found+)
+        (base-page
+          "Page not found"
+          (html
+            (str (page-header))
+            (:div :id "site-error"
+              (:h1 "The page you requested could not be found.")
+              (:p (:a :href "/home" "Go to the home page")))))))))
 
 (defun permission-denied (&optional next)
   (flash "The page you requested is private." :error t)
