@@ -868,8 +868,9 @@
       (:div :id "tag-fb-friends-auth"
        (:p :class "large"
          "Would you like to tag "
-         (:strong (str (name-list-all fb-gratitude-subjects :stringp t
-                                                            :conjunction :or)))
+         (:strong (str (escape-text
+                        (name-list-all fb-gratitude-subjects :stringp t
+                                                             :conjunction :or))))
          " in the gratitude you published to Facebook?")
        (:p :class "small"
          "To enable tagging, Facebook requires that you give Kindista access to your Facebook friends list. We respect your privacy and your relationships; we will not spam your friends.")

@@ -406,9 +406,9 @@
           (:input :type "hidden" :name "next-url" :value (escape-attr (or next-url (referer))))
           (:h2 "Invite your friends to join Kindista!")
           (:p "You may enter multiple email addresses, separated by commas:")
-          (:textarea :rows "3" :name "bulk-emails" :placeholder "Enter email addresses here..." (str (when emails emails)))
+          (:textarea :rows "3" :name "bulk-emails" :placeholder "Enter email addresses here..." (str (escape-text emails)))
           (:p "Include a message for your recipient(s): (optional)")
-          (:textarea :rows "6" :name "text" :placeholder "Enter your message here..." (str (when text text)))
+          (:textarea :rows "6" :name "text" :placeholder "Enter your message here..." (str (escape-text text)))
           (:p
             (:button :type "submit" :class "cancel" :name "cancel" "Cancel")
             (:button :class "yes" :type "submit" :class "submit" :name "review" "Next")))))))
@@ -429,7 +429,7 @@
             (:h2 "Review your invitation" (str extra-s))
             (:h3 (str (strcat count " ")) "Recipient" (str extra-s) ":")
             (dolist (email emails)
-              (htm (str email)
+              (htm (str (escape-text email))
                    (:br)))
             (if groupid
               (htm
@@ -437,7 +437,7 @@
                 (:textarea :rows "6"
                            :name "text"
                            :placeholder "Enter your message here..."
-                           (when text (str text))))
+                           (when text (str (escape-text text)))))
               (if (equal text "")
                 (htm
                   (:p "You did not include a personalized message to your invitation recipient" (str extra-s) "."))
@@ -560,7 +560,7 @@
               (htm (:p "Edit your message for this invitation (optional)."))
               (htm (:p "Include a personal message with this invitation (optional).")))
             (:textarea :rows "6" :name "text" :placeholder "Enter your message here..."
-             (str (awhen message it)))
+             (str (escape-text message)))
 
             (:p
               (:button :type "submit" :class "cancel" :name "cancel" "Cancel") 

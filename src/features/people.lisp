@@ -1016,7 +1016,7 @@
                                 (htm "Renew invitation")
                                 (htm "Resend invite")))
                             (:button :class "cancel" :type "submit" :name "delete" "Delete"))
-                          (str email)
+                          (str (escape-text email))
                           (:small :class "gray-text"
                             (if expired
                               (str (s+ " (expired "

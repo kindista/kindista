@@ -998,7 +998,7 @@
                     :checked (when (member tag suggested :test #'string=)
                                (setf suggested (remove tag suggested :test #'string=))
                                ""))
-                  (:label :for (escape-attr tag) (str tag))
+                  (:label :for (escape-attr tag) (str (escape-text tag)))
                 )))))
          (:label :for "tags" "Additional keywords (optional)")
          (:p :class "small"
@@ -1165,7 +1165,7 @@
         (:div :class "item"
           (when q
             (htm
-              (:span (:strong :class "small" (str (s+ "showing " type "s matching \"")) (str q) (:strong "\"")))))
+              (:span (:strong :class "small" (str (s+ "showing " type "s matching \"")) (str (escape-text q)) (:strong "\"")))))
 
           (str (rdist-selection-html (url-compose base-url "q" q "kw" base)
                                      :class "inline"
@@ -1224,7 +1224,7 @@
             (dolist (tag base)
               (htm
                 (:li
-                  (:a :href (escape-attr (url-compose base-url "kw" tag "q" q)) (str tag))
+                  (:a :href (escape-attr (url-compose base-url "kw" tag "q" q)) (str (escape-text tag)))
                   " "
                   (:a :href (escape-attr (url-compose base-url "kw" (remove tag base :test #'string=) "q" q))
                       "[x]")
@@ -1284,7 +1284,7 @@
                     (:a :href (escape-attr (format nil (s+ base-url "?kw=~{~a~^+~}") (remove tag base :test #'string=)))
                         "[x]")
                     " "
-                    (:a :href (escape-attr (format nil (s+ base-url "?kw=~a") tag)) (str tag))
+                    (:a :href (escape-attr (format nil (s+ base-url "?kw=~a") tag)) (str (escape-text tag)))
                     ))))))
         (dolist (tag tags)
           (htm
@@ -1353,7 +1353,7 @@
               (str (if action-type
                      "Include a message: (optional)"
                      "Write your reply:")))
-            (:textarea :cols "1000" :rows "4" :id "reply-text" :name "reply-text" (str text))
+            (:textarea :cols "1000" :rows "4" :id "reply-text" :name "reply-text" (str (escape-text text)))
 
             (:div
               (:button :type "submit" :class "cancel" :name "cancel" "Cancel")

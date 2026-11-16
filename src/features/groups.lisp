@@ -570,7 +570,7 @@
                 (:textarea :rows "8"
                            :name "bulk-emails"
                            :placeholder "Separate multiple email addresses with comas..."
-                           (when emails (str (separate-with-commas emails)))))
+                           (when emails (str (escape-text (separate-with-commas emails))))))
               (:button :class "submit yes" :name "add-member-by-email" :type "submit" "Invite")  )))))
     :top (simple-profile-top groupid)
     :selected "groups"))
@@ -664,7 +664,7 @@
                            :checked (when (or (string= selected "all")
                                               (string= selected "group"))
                                           ""))
-                   (str group-name)))
+                   (str (escape-text group-name))))
          (:div
            (:label (:input :type "checkbox"
                             :id "members"

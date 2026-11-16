@@ -96,11 +96,11 @@
 
           (:div
             (:label :for "offering" "Please tell us about your skills and what you would like to share with your community: (minimum 150 characters)")
-            (:textarea  :cols "150" :rows "5" :name "offering" :placeholder "skills, tools, materials, work or meeting space, housing, food, or other resources..." (str offering)))
+            (:textarea  :cols "150" :rows "5" :name "offering" :placeholder "skills, tools, materials, work or meeting space, housing, food, or other resources..." (str (escape-text offering))))
 
           (:div
             (:label :for "into" "What else are you into? (minimum 150 characters)")
-            (:textarea :cols "150" :rows "5" :name "into" :placeholder "Interests, activites, etc." (str into)))
+            (:textarea :cols "150" :rows "5" :name "into" :placeholder "Interests, activites, etc." (str (escape-text into))))
 
           (:p "Are you willing to help promote Kindista in your local community?")
           (:ul
@@ -123,7 +123,7 @@
 
           (:div
             (:label :for "other" "Do you have any other ideas for how you want to help grow the sharing economy in your area? (optional)")
-            (:textarea :cols "150" :rows "5" :name "other" :placeholder "Any other ideas?" (str other)))
+            (:textarea :cols "150" :rows "5" :name "other" :placeholder "Any other ideas?" (str (escape-text other))))
           (:div
             (:button :class "cancel"
                      :type "submit"

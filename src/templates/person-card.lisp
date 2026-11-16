@@ -42,18 +42,18 @@
 
         (:div :class "card-details"
          (:h3 (:a :href (escape-attr link)
-               (str name)))
+               (str (escape-text name))))
 
 
          (when alias
            (unless (string= name alias)
-             (htm (:p "nickname: " (str alias)))))
+             (htm (:p "nickname: " (str (escape-text alias))))))
 
          (aif suggestion-reasons (str it)
 
            ; below is "default" content
            (progn
-             (awhen city (htm (:p "Lives in " (str it))))
+             (awhen city (htm (:p "Lives in " (str (escape-text it)))))
              (when mutuals
                (htm (:p (:a :href (escape-attr (s+ link "/connections" ))
                          (str (pluralize mutuals
@@ -108,14 +108,14 @@
                             (htm (:p "Also a member of "
                                (:a :href (s+ "/groups/"
                                              (username-or-id random-group))
-                                (str (db random-group :name)))))))
+                                (str (escape-text (db random-group :name))))))))
                          ((eql key :num-of-mutuals)
                           (htm (:p (:a :href (escape-attr (strcat link "/connections"))
                                       (str (pluralize value
                                                       " mutual connection")))))))))
 
                  (when (and (length= 2 trimmed-reasons ) city)
-                  (htm (:p "Lives in " (str city))))
+                  (htm (:p "Lives in " (str (escape-text city)))))
 
                  (loop for (key value) on trimmed-reasons
                       by #'cddr

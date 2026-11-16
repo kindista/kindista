@@ -77,7 +77,7 @@
                       :placeholder (escape-attr (if blog-p
                                      "Email teaser text..."
                                      "Use text field OR file upload.  Not Both."))
-                      (if markdown (str markdown)))
+                      (if markdown (str (escape-text markdown))))
            (when blog-p
              (htm
                (:p
@@ -141,8 +141,8 @@
            (html-message (html-email-base
                            (strcat* (when blog-p
                                       (html
-                                        (:h2 (str (getf broadcast :title)))
-                                        (:p (:strong "By: " (str author-name)))))
+                                        (:h2 (str (escape-text (getf broadcast :title))))
+                                        (:p (:strong "By: " (str (escape-text author-name))))))
                                     html-broadcast
                                     (when amazon-smile-p
                                       (amazon-smile-reminder :html))

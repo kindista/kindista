@@ -434,9 +434,10 @@
       (html
         (dolist (group my-groups)
           (htm (:span :class "group-indicator"
-                 (str (or (cdr (assoc group groups))
-                         ;in case they are no longer an admin for the group
-                         (db group :name))))))))))
+                 (str (escape-text
+                        (or (cdr (assoc group groups))
+                            ;in case they are no longer an admin for the group
+                            (db group :name)))))))))))
 
 (defun group-membership-request-inbox-item-old (message)
   (let* ((id (message-id message))
@@ -508,7 +509,8 @@
                          when (eq (caar person) *userid*)
                          collect (car person)))
          (self (when (member (list *userid*) mailboxes :test #'equal) "you"))
-         (my-groups (mapcar #'(lambda (mailbox) (db (cdr mailbox) :name))
+         (my-groups (mapcar #'(lambda (mailbox)
+                                (escape-text (db (cdr mailbox) :name)))
                             mailboxes)))
     (html
       (str (h3-timestamp (message-time message)))
@@ -518,7 +520,7 @@
         (:p :class "people"
          (str (group-message-indicator message groups))
          (:span :class "dark-gray-text"
-           (str (db (getf (db id) :author) :name))
+           (str (escape-text (db (getf (db id) :author) :name)))
            " shared ")
          "gratitude"
          (:span :class "dark-gray-text"
@@ -675,7 +677,8 @@
                           transaction
                           inventory-item
                           :inventory-descriptor "this"
-                          :basic-action t))
+                          :basic-action t
+                          :escape-names t))
         :participants (remove representing participants)
         :group-indicator (group-message-indicator message groups)))
 

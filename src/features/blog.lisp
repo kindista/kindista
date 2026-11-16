@@ -117,7 +117,7 @@
      (:div :class "blog-title"
       (:strong (str (humanize-exact-time (getf data :created)
                                          :detailed t)))
-      (:h3 (:a :href (escape-attr url) (str (getf data :title))))
+      (:h3 (:a :href (escape-attr url) (str (escape-text (getf data :title)))))
       (:strong
         "By: " (str (person-link (getf data :author)))))
      (str
@@ -142,7 +142,7 @@
          (:p :class "tags"
            (:strong "tags: "
             (dolist (tag it)
-              (str tag)
+              (str (escape-text tag))
               (unless (eql tag (car (last it)))
                 (htm " &middot; ")))))))
 

@@ -330,7 +330,7 @@
         (:div
           (when on-title
             (htm
-              (:h3 (:a :href (escape-attr on-url) (str on-title)))))
+              (:h3 (:a :href (escape-attr on-url) (str (escape-text on-title))))))
           (when on-details
             (str (ellipsis on-details :length 81 :see-more on-url))))))))
 
@@ -362,7 +362,7 @@
         (submit-button (html (:button :class "yes submit" :type "submit" :name submit-name "Post"))))
   (html
     (:div :class "post-gratitude item"
-     (:h4 "Do you have gratitude to share for " (str (getf entity :name)) "?")
+     (:h4 "Do you have gratitude to share for " (str (escape-text (getf entity :name))) "?")
      (:form :method "post" :action "/gratitude/new"
        (str (csrf-html))
        (unless (or post-as (member *userid* (getf entity :admins)))
@@ -392,11 +392,12 @@
    &aux (inventory-item (db inventory-id)))
   (html
     (str
-      (strcat (possessive-name (getf inventory-item :by) :userid userid)
+      (strcat (escape-text (possessive-name (getf inventory-item :by)
+                                            :userid userid))
               " "
               (string-downcase (symbol-name (getf inventory-item :type)))
               ": "))
-    (:strong (str (getf inventory-item :title)))))
+    (:strong (str (escape-text (getf inventory-item :title))))))
 
 (defun gratitude-compose
   (&key error
@@ -447,7 +448,7 @@
               (dolist (subject subjects)
                 (htm
                   (:li
-                    (:label :for (escape-attr subject) (str (db subject :name)))
+                    (:label :for (escape-attr subject) (str (escape-text (db subject :name))))
                     (unless (or single-recipient existing-url)
                       (htm
                         (:button :class "text large x-remove"
@@ -480,7 +481,7 @@
            (:textarea :rows "8"
                       :id "message"
                       :name "text"
-                      (str text))
+                      (str (escape-text text)))
 
            (when (and (show-fb-p)
                       (not groupid))
@@ -515,7 +516,7 @@
                        :onclick "this.form.submit()"
                        :checked (when (string= on-type "offer") "checked"))
                       "An offer posted by "
-                      (str single-recipient-name))))
+                      (str (escape-text single-recipient-name)))))
 
                 (when relevant-requests
                   (htm
@@ -546,7 +547,7 @@
                                   "error-border"))
                 (:h3 :class (when (string= (getf error :field) "on-id") "red")
                  "Please select the "
-                 (str on-type)
+                 (str (escape-text on-type))
                  " you are posting gratitude about:")
 
                 (:table
@@ -668,7 +669,7 @@
          (:input :type "hidden" :name "invitation-gratitude" :value "on")
          (:div :id "gratitude-recipient"
            (:span "About:")
-           (:span "\"" (str name) "\" &lt;" (str email) " &gt;" ))
+           (:span "\"" (str (escape-text name)) "\" &lt;" (str (escape-text email)) " &gt;" ))
 
          (awhen (groups-with-user-as-admin)
            (htm
@@ -683,7 +684,7 @@
                   :id "message"
                   :class (when error "error-border")
                   :name "text"
-                  (str text))
+                  (str (escape-text text)))
        (:div
          (:button :type "submit"
                   :class "cancel"

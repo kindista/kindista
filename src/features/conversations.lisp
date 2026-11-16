@@ -267,7 +267,7 @@
 
   (standard-page
     (aif (getf data :subject)
-      (ellipsis it :length 24)
+      (ellipsis it :length 24 :plain-text t)
       "Conversation")
     (html
       (str (menu-horiz (html (:a :href "/messages" "back to messages"))

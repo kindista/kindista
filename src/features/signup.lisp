@@ -93,7 +93,7 @@
         (htm (:h2 "Create a Kindista account")
              (:h3 "Step 2 of 3: Set your password"))
         (htm (:h2 "Please RSVP to your invitation. ")))
-      (:p "Your email address is: " (:strong (str email)))
+      (:p "Your email address is: " (:strong (str (escape-text email))))
       (:p "You will be able to change it or add additional email addresses on the Settings page after you sign up.")
       (:form :method "POST" :action "/signup" :id "signup-form"
         (str (csrf-html))
@@ -154,7 +154,7 @@
        (:h2
          "We have "
          (str (if resent "resent" "sent"))
-         " a confirmation email to " (str email))
+         " a confirmation email to " (str (escape-text email)))
        (:p
          "You should be receiving this email very soon. "
          "Please check your email and follow the instructions we sent you to complete the sign-up process. "

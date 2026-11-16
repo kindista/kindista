@@ -85,7 +85,7 @@
    then the number of remaining users with a link to all"
   (flet ((format-function (id)
             (if links (apply func (list id))
-                      (db id :name))))
+                      (escape-text (db id :name)))))
   (html
     (:div :class "love-list"
       (str (activity-icons :hearts (length userids) :url item-url))

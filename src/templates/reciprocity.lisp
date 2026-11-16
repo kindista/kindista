@@ -37,7 +37,7 @@
             (htm
               (:h3 "Can you share with "
                    (str (format nil *english-list-or*
-                                (mapcar #'(lambda (x) (db x :name))
+                                (mapcar #'(lambda (x) (escape-text (db x :name)))
                                   selected-subject-ids)))
                    "?")))
           (dolist (one-item details)

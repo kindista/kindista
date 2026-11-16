@@ -39,16 +39,17 @@
         (:div :class "image" (:a :href (escape-attr link) (:img :alt id :src (get-avatar-thumbnail id 300 300))))
         (:div :class "card-details"
           (:h3 (:a :href (escape-attr link)
-                 (str name))
+                 (str (escape-text name)))
            (unless (getf group :active)
              (htm (:strong :class "gray" " (Deactivated account)"))))
 
           (aif (show-different-location :city)
             (htm
               (:p "In "
-                  (str (s+ it
-                         (show-different-location :state)
-                         (show-different-location :country)))))
+                  (str (escape-text
+                         (s+ it
+                             (show-different-location :state)
+                             (show-different-location :country))))))
             (awhen distance
               (htm
                 (:p "within " (str (distance-string it))))))

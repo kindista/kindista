@@ -246,7 +246,7 @@
                                (string= (script-name*) item-url)))))))
                    (:tr
                      (:td (:strong "Place: "))
-                     (:td (str (getf data :address))
+                     (:td (str (escape-text (getf data :address)))
                       (when (and show-distance (not sidebar))
                         (with-location
                           (htm (:small
@@ -565,7 +565,7 @@
   (html
     (dolist (tag tags)
       (htm
-        (:a :href (escape-attr (url-compose (strcat "/" type "s") "kw" tag)) (str tag))
+        (:a :href (escape-attr (url-compose (strcat "/" type "s") "kw" tag)) (str (escape-text tag)))
         (unless (eql tag (car (last tags)))
           (htm
             " &middot; "))))))

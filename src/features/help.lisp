@@ -68,7 +68,7 @@
           (if *userid*
             (htm (:a :href "/contact-us" "contact us"))
             (htm (:a :href "mailto:info@kindista.org" "contact us"))))  
-        (html (:a :href (escape-attr (strcat "/groups/" (username-or-id +kindista-id+) "/reputation")) "express gratitude for " (str (db +kindista-id+ :name))))))
+        (html (:a :href (escape-attr (strcat "/groups/" (username-or-id +kindista-id+) "/reputation")) "express gratitude for " (str (escape-text (db +kindista-id+ :name)))))))
     (:menu :class "bar"
       (if (eql tab :faq)
    (htm (:li :class "selected" "Frequent Questions"))

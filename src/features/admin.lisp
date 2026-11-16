@@ -76,12 +76,12 @@
                            (str (s+ " posted " preposition " " type)))
                          (:blockquote :class "review-text"
                            (awhen (getf data :title)
-                             (htm (:strong (str it))))
+                             (htm (:strong (str (escape-text it)))))
                            (awhen (getf data :details)
                              (htm (:br)
-                                  (str it))))
+                                  (str (html-text it)))))
                          (:p (:strong "Tags: ")
-                          (str (format nil *english-list* (getf data :tags))))
+                          (str (escape-text (format nil *english-list* (getf data :tags)))))
                          (:form :method "post"
                                 :action (escape-attr (strcat "/" type "s/" id))
                            (str (csrf-html))
@@ -103,8 +103,8 @@
                         (str (humanize-universal-time (getf person :created))))
                       (:p (:strong "ID: ") (str id))
                       (:p (:strong "Email: ")
-                       (:a :href (escape-attr (s+ "mailto:" email)) (str email)))
-                      (:p (:strong "Location: ") (str (awhen (getf person :address) it)))
+                       (:a :href (escape-attr (s+ "mailto:" email)) (str (escape-text email))))
+                      (:p (:strong "Location: ") (str (escape-text (getf person :address))))
                       (dolist (item items)
                         (let* ((id (result-id item))
                                (data (db id)))
@@ -118,7 +118,7 @@
                                      " posted a statement of gratitude about "
                                      (str (name-list-all (getf data :subjects))))
                                     (:blockquote :class "review-text"
-                                      (str (getf data :text)))))
+                                      (str (html-text (getf data :text))))))
                                 (:offer
                                   (str (inventory-item id data "an" "offer")))
                                 (:request
@@ -233,8 +233,8 @@
                 (html
                   (str (h3-timestamp (getf data :requested)))
                   (:p (:strong "Invitation Request ID: ")(str id))
-                  (:p (:strong "Requested by: ")(str (getf data :name)))
-                  (:p (:strong "Location: ") (str (getf data :address)))
+                  (:p (:strong "Requested by: ")(str (escape-text (getf data :name))))
+                  (:p (:strong "Location: ") (str (escape-text (getf data :address))))
                   (:p (:strong "Resources offered:")
                    (:br)
                    (str (html-text (getf data :offering))))

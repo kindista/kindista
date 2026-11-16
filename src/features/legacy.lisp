@@ -101,9 +101,9 @@
                       (when (or (eql (getf data :by) *userid*)
                                 (getf *user* :admin))
                         (htm (:a :class "right" :href (strcat "/comments/" comment-id "/delete") "delete"))) 
-                      (:p (:a :href (s+ "/people/" (username-or-id by)) (str (getf bydata :name)))) 
+                      (:p (:a :href (s+ "/people/" (username-or-id by)) (str (escape-text (getf bydata :name))))) 
                       (:p 
-                        (str (regex-replace-all "\\n" (db comment-id :text) "<br>")))))))) 
+                        (str (html-text (db comment-id :text))))))))) 
 
             (:div :class "item reply"
               (:h4 "post a comment") 

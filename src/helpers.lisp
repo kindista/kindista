@@ -617,7 +617,7 @@
       (iter (for id in (copy-list userid-list))
             (let* ((name (db id :name))
                    (link (html (:a :href (strcat "/people/" (username-or-id id))
-                                         (str name)))))
+                                         (str (escape-text name))))))
               (collect (cons name link))))
      #'string-lessp :key #'car)))
 
@@ -634,7 +634,8 @@
 
 (defun group-link (id)
   (html
-    (:a :href (s+ "/groups/" (username-or-id id)) (str (getf (db id) :name)))))
+    (:a :href (s+ "/groups/" (username-or-id id))
+         (str (escape-text (getf (db id) :name))))))
 
 (defun name-list (ids &key (func #'person-link) (maximum-links 3) (links t))
   (let* ((name-count (length ids))

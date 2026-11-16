@@ -818,7 +818,7 @@
     "<!DOCTYPE html>"
     (:html
       (:head
-        (:title (str (if title (s+ title " | Kindista") "Kindista")))
+        (:title (str (if title (escape-text (s+ title " | Kindista")) "Kindista")))
         (:meta :charset "utf-8")
         (:meta :name "viewport" :content "width=device-width,initial-scale=1.0,maximum-scale=1.0")
         (:meta :name "HandheldFriendly" :content "True")
@@ -1065,11 +1065,11 @@
     title
     (html
       (:div :class class
-        (:h2 (str text))
+        (:h2 (str (escape-text text)))
         (when details
           (htm (:div :class "details" (str details))))
         (when fine-print
-          (htm (:div :class "fine-print" (str fine-print))))
+          (htm (:div :class "fine-print" (str (escape-text fine-print)))))
         (:form :method "post" :action (escape-attr url) :class "item confirm-delete"
           (str (csrf-html))
           (awhen item-id

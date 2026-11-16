@@ -334,12 +334,23 @@
         (punctuation ".")
         (userid *userid*)
         name-links-p
+        ;; escape-names: the result goes into HTML, so escape the names
+        ;; (inventory-descriptor must then already be HTML-safe)
+        escape-names
    &aux (on-type (getf inventory-item :type))
         (action-party-id (car (getf log-event :party)))
         (action-party-group-id (cdr (getf log-event :party)))
         (action-party-group (db action-party-group-id))
         (action-party (db action-party-id))
-        (self (eql action-party-id userid)) )
+        (self (eql action-party-id userid))
+        (action-party-name (getf action-party :name))
+        (action-party-group-name (getf action-party-group :name)))
+
+  (when escape-names
+    (setf inventory-by-name (escape-text inventory-by-name)
+          transaction-by-name (escape-text transaction-by-name)
+          action-party-name (escape-text action-party-name)
+          action-party-group-name (escape-text action-party-group-name)))
 
   (flet ((indirect-object (initiator)
            (case initiator
@@ -357,13 +368,13 @@
       ((and name-links-p (not basic-action))
        (person-link action-party-id))
       ((and basic-action action-party-group)
-       (getf action-party-group :name))
-      (t (getf action-party :name)))
+       action-party-group-name)
+      (t action-party-name))
 
     (when (and action-party-group
                (not basic-action))
       (strcat* " (on behalf of "
-               (getf action-party-group :name)
+               action-party-group-name
                ")" ))
     (case on-type
       (:offer
@@ -474,7 +485,8 @@
                      log-event
                      transaction
                      inventory-item
-                     :inventory-descriptor inventory-descriptor)))))))))
+                     :inventory-descriptor inventory-descriptor
+                     :escape-names t)))))))))
 
 (defun transaction-comment-input (transaction-id &key error)
   (html
@@ -497,7 +509,9 @@
    &key (comment-p t)
         representing-group-p
         violates-terms
-   &aux (subject (if representing-group-p "We" "I")))
+   &aux (subject (if representing-group-p "We" "I"))
+        ;; the button labels below are written as HTML
+        (other-party-name (escape-text other-party-name)))
   (html
     (:h2 "Options:")
     (:div :class "transaction-options"
@@ -722,7 +736,8 @@
                            data
                            on-item
                            :inventory-descriptor
-                             (s+ " this " inventory-description)))))))))
+                             (s+ " this " inventory-description)
+                           :escape-names t))))))))
 
       (str form-elements-html)
       (str history-html))
@@ -1106,8 +1121,8 @@
                            ":")
                    :url url
                    :next-url url
-                   :details (or (getf inventory-item :title)
-                                (getf inventory-item :details))
+                   :details (html-text (or (getf inventory-item :title)
+                                           (getf inventory-item :details)))
                    :post-parameter "confirm-decline"))
 
                 ((post-parameter "confirm-decline")
@@ -1124,8 +1139,8 @@
                    :class "cancel-transaction"
                    :url url
                    :next-url url
-                   :details (or (getf inventory-item :title)
-                                (getf inventory-item :details))
+                   :details (html-text (or (getf inventory-item :title)
+                                           (getf inventory-item :details)))
                    :post-parameter "confirm-withhold"))
 
                 ((post-parameter "confirm-withhold")

@@ -123,14 +123,15 @@
              :onchange onchange
       (:option :value userid
                :selected (when (eql selected userid) "")
-               (str (or (getf *user* :name)
-                        ;; for unsubscribing emails for non-logged in users
-                        (db userid :name)))
+               (str (escape-text
+                      (or (getf *user* :name)
+                          ;; for unsubscribing emails for non-logged in users
+                          (db userid :name))))
                " ")
       (dolist (group (safe-sort groups #'string< :key #'cdr))
         (htm (:option :value (escape-attr (car group))
                       :selected (when (eql selected (car group)) "")
-                      (str (cdr group))" "))))))
+                      (str (escape-text (cdr group)))" "))))))
 
 (defun expiration-selection-html (selected)
   (html
@@ -192,7 +193,7 @@
                    (str
                      (cond
                       ((= 1 (length my-groups))
-                       (s+ (cdar my-groups)
+                       (s+ (escape-text (cdar my-groups))
                            (when (= (caar my-groups) +kindista-id+)
                              " account group")
                            " members "))
@@ -212,7 +213,7 @@
                                                (find (car group) groups-selected))
                                        "checked")
                             :value (escape-attr (car group)))
-                    (:span (str (cdr group))
+                    (:span (str (escape-text (cdr group)))
                            (str (when (= (car group) +kindista-id+)
                                   " group account "))
                            " members"))))
@@ -228,7 +229,7 @@
                             :checked (when (member (car group) groups-selected)
                                        "checked")
                             :value (escape-attr (car group))
-                            (str (cdr group))
+                            (str (escape-text (cdr group)))
                             (str (when (= (car group) +kindista-id+)
                                  " group account "))
                             " members")))))

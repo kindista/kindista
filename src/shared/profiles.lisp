@@ -379,7 +379,7 @@
                      (not (getf *user* :avatar)))
             (str (add-profile-picture-prompt))))
         (:div :class "basics"
-          (:h1 (str (getf entity :name))
+          (:h1 (str (escape-text (getf entity :name)))
                (cond
                  ((getf entity :banned)
                   (htm (:span :class "help-text" " (deleted account)")))
@@ -387,23 +387,23 @@
                   (htm (:span :class "help-text" " (inactive account)")))))
 
           (awhen (getf entity :category)
-            (htm (str it)
+            (htm (str (escape-text it))
                  (:br)))
 
           (cond
            ((eql (getf entity :location-privacy) :public)
             (htm (:div :class "city"
                   (awhen (getf entity :street)
-                    (htm (str it) (:br)))
-                  (str (getf entity :city)) ", " (str (getf entity :state)))))
+                    (htm (str (escape-text it)) (:br)))
+                  (str (escape-text (getf entity :city))) ", " (str (escape-text (getf entity :state))))))
            ((getf entity :city)
             (htm (:p :class "city"
-                  (str (getf entity :city))
+                  (str (escape-text (getf entity :city)))
                   ", "
-                  (str (getf entity :state))
+                  (str (escape-text (getf entity :state)))
                   (unless (equalp (getf entity :country)
                                   (getf *user* :country))
-                    (htm ", " (str (getf entity :country))))))))))
+                    (htm ", " (str (escape-text (getf entity :country)))))))))))
 
       (unless (or (eql id *userid*) (not *userid*))
         (htm
@@ -469,7 +469,7 @@
     (html
       (:div :class "id-bar"
         (:a :href (escape-attr link) (:img :src (get-avatar-thumbnail id 70 70)))
-        (:a :href (escape-attr link) (str (getf entity :name)))))))
+        (:a :href (escape-attr link) (str (escape-text (getf entity :name))))))))
 
 (defun profile-tabs-html (id &key tab)
   (let* ((entity (db id))

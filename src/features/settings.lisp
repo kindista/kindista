@@ -198,10 +198,10 @@
                                 (:span "nickname")))))))
         (html
           (:ul :id "names"
-            (:li (:span (:strong (str (or group-name (getf *user* :name)))))
+            (:li (:span (:strong (str (escape-text (or group-name (getf *user* :name))))))
                  (when aliases (htm (:span (str "(displayed)")))))
             (dolist (alias aliases)
-              (htm (:li (:span (str alias))
+              (htm (:li (:span (str (escape-text alias)))
                         (:span :class "help-text" "(nickname)")))))))
     :editable editable
     :buttons (html
@@ -239,7 +239,7 @@
                 :value (when public-location "checked"))
                "Display this address publicly to anyone looking at this group's profile page."))))
         (if (and address (getf entity :location))
-          (html (:p (str address)))
+          (html (:p (str (escape-text address))))
           (html (:p (:strong "You have not set your address yet.")))))
     :editable editable
     :action "/settings/location"
@@ -260,7 +260,7 @@
                        (htm "This address is currently "
                               (:strong "set to be displayed publicly ")
                              "to anyone viewing "
-                             (str (s+ (getf entity :name) "'s"))
+                             (str (escape-text (s+ (getf entity :name) "'s")))
                              " profile. ")
                        (htm "This address is currently "
                              (:strong "set to be hidden. ")
@@ -292,7 +292,7 @@
           (:div :id "body"
             (:div :class "address setup"
               (:h2 "Verify "
-                   (str (aif (getf group :name) (s+ it "'s") "your"))
+                   (str (aif (getf group :name) (escape-text (s+ it "'s")) "your"))
                    " location")
               (:p (str
                     (if groupid
@@ -564,10 +564,10 @@
       (html
         (:input :type "hidden" :name "next" :value "/settings/communication")
         (:ul :class "padding-top"
-          (:li (:span :class "email-item" (:strong (str (car emails))))
+          (:li (:span :class "email-item" (:strong (str (escape-text (car emails)))))
                (:span :class "help-text" (:em "primary email")))
           (dolist (email alternates)
-            (htm (:li (:span :class "email-item" (str email))
+            (htm (:li (:span :class "email-item" (str (escape-text email)))
                       (:div :class "controls"
                          (:button :class "simple-link green"
                           :name "make-email-primary"
@@ -585,7 +585,7 @@
               (when email ; there may be a bug that allows the pending invite item to be deleted without removing its id from the user's :pending-alt-emails
                 (htm
                   (:li
-                    (:span :class "email-item" (str email)
+                    (:span :class "email-item" (str (escape-text email))
                            (:span :class "red" " (pending)"))
                     (cond
                       ((string= email activate)
@@ -736,7 +736,7 @@
                   :name "gratitude"
                   :checked (checkbox-value :notify-gratitude))
                  "when someone posts gratitude about "
-                 (str subject))
+                 (str (escape-text subject)))
             (:li (:input :type "checkbox"
                   :name "message"
                   :checked (checkbox-value :notify-message))
@@ -758,7 +758,7 @@
                 (:li (:input :type "checkbox"
                        :name "group-membership-request"
                        :checked (checkbox-value :notify-membership-request))
-                      (str (s+ "when someone wants to join " group-name)))))
+                      (str (escape-text (s+ "when someone wants to join " group-name))))))
 
             (unless group
               (htm
@@ -980,7 +980,7 @@
             (when (get-parameter "error")
               (htm (:p :class "error"
                      "Connecting with Facebook had an error: "
-                     (str (get-parameter "error_description")))))
+                     (str (escape-text (get-parameter "error_description"))))))
             (:div
               (:span
                 (str (if fb-token-p
@@ -1133,7 +1133,7 @@
        (html
         (str (settings-tabs-html "communication" (awhen groupid it)))
         (:p "We'll email you whenever something happens on Kindista that involves "
-            (str (or group-name "you"))". "
+            (str (escape-text (or group-name "you")))". "
             "You can specify which actions you would like to be notified about.")
         (:p "Notifications will be sent to your primary email address: "
             (:strong (str (car (getf *user* :emails))))
@@ -1223,7 +1223,7 @@
               "Admins have the ability to post offers, requests, events, and statements of "
               "gratitude on behalf of your group. They receive and respond to messages on behalf "
               "of the group.  And they can invite people to become members of the group.")
-            (:h3 "Current admins for " (str group-name))
+            (:h3 "Current admins for " (str (escape-text group-name)))
             (dolist (admin (getf group :admins))
               ;; when there is another admin to fulfil admin duties,
               ;; user can step down from admin role
@@ -1244,11 +1244,11 @@
                (str
                  (if (eq groupid +kindista-id+)
                    "Kindista's group account"
-                   (db groupid :name))))
+                   (escape-text (db groupid :name)))))
               (cond
                 ((eql 0 (length (getf group :members)))
                  (htm
-                   (:p (str (getf group :name))
+                   (:p (str (escape-text (getf group :name)))
                        " does not have any members who are not already admins for its group "
                        "account.")
                    (:p (:a :href (strcat "/groups/" groupid "/invite-members")
@@ -1293,7 +1293,7 @@
                            (htm
                              (:p
                                "there are no members in this group  with the name "
-                               (str (get-parameter "search-name"))
+                               (str (escape-text (get-parameter "search-name")))
                                " .  please try again."))))
                        (let* ((members (mapcar #'(lambda (id)
                                                    (cons id (db id :name)))

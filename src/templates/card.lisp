@@ -41,12 +41,12 @@
       (:button :class "card" :value id :name button-name
         (:img :alt id :src (get-avatar-thumbnail id 300 300))
         (:div :class "details"
-          (:h3 (str name))
+          (:h3 (str (escape-text name)))
             (unless groupid
               (unless (string= name alias)
-                (htm (:p "nickname: " (str alias)))))
+                (htm (:p "nickname: " (str (escape-text alias))))))
             (awhen (getf entity :city)
-              (htm (:p (str (s+ (if groupid "Located" "Lives") " in ")) (str it))))
+              (htm (:p (str (s+ (if groupid "Located" "Lives") " in ")) (str (escape-text it)))))
             (when mutuals
               (htm (:p (str (length mutuals))
                        (unless groupid
@@ -65,8 +65,8 @@
   (html
     (:div :id id :class "feedback card"
       (str (h3-timestamp (getf data :created)))
-      (:p (:a :href (s+ "/people/" (username-or-id by)) (str (getf bydata :name)))) 
-      (:p (str (regex-replace-all "\\n" (getf data :text) "<br>")))
+      (:p (:a :href (s+ "/people/" (username-or-id by)) (str (escape-text (getf bydata :name))))) 
+      (:p (str (html-text (getf data :text))))
       (:div :class "actions"
         (str (activity-icons :hearts (length loves) :url url))
         (:form :method "post" :action (strcat "/love/" id)
@@ -111,9 +111,9 @@
       (html
         (str (h3-timestamp (getf data :created)))
         (:p (:a :href (s+ "/people/" (username-or-id by))
-             (str (getf bydata :name)))
+             (str (escape-text (getf bydata :name))))
          " replied:")
-        (:p (str (regex-replace-all "\\n" (db comment-id :text) "<br>")))
+        (:p (str (html-text (db comment-id :text))))
         (when (or (eql (getf data :by) *userid*)
                   (getf *user* :admin))
           (htm (:a :class "right" :href (strcat "/comments/" comment-id "/delete") "delete")))
