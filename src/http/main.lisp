@@ -596,23 +596,62 @@
                       "that method is not permitted on this URL")))))))
     (not-found)))
 
+(defun admin-request-p ()
+  "True when the current request's session belongs to a user with :admin.
+   Called while reporting an error, after with-user's bindings are gone, so
+   it reads the session cookie directly and never signals: any failure
+   (missing token, db trouble) means no."
+  (ignore-errors
+    (let ((now (get-universal-time)))
+      (dolist (cookie (cookies-in*))
+        (when (string-equal (car cookie) "token")
+          (let ((token (gethash (cdr cookie) *tokens*)))
+            (when (and token
+                       (< now (+ (or (token-last-seen token)
+                                     (token-created token))
+                                 (token-lifetime token))))
+              ;; same session check-token-cookie would have chosen
+              (return (and (token-userid token)
+                           (getf (db (token-userid token)) :admin)
+                           t)))))))))
+
+(defun show-error-details-p ()
+  "Whether this request may see Lisp error messages and backtraces:
+   in production only admins; in development as *show-errors* says."
+  (if *productionp*
+    (admin-request-p)
+    *show-errors*))
+
+(defun generic-error-page ()
+  (or (ignore-errors
+        (base-page
+          "Error"
+          (html
+            (str (page-header))
+            (:div :id "site-error"
+              (:h1 "Something unexpected has happened")
+              (:p "If this problem persists, please "
+               (:a :href "mailto:errors@kindista.org" "email our development team")
+               ".")))))
+      ;; the styled page itself failed; never fall back to hunchentoot's
+      ;; default message, which would include the error and backtrace
+      (progn
+        (ignore-errors (setf (content-type*) "text/html; charset=utf-8"))
+        "<!DOCTYPE html><html><head><title>Error | Kindista</title></head><body><h1>Something unexpected has happened</h1><p>If this problem persists, please <a href=\"mailto:errors@kindista.org\">email our development team</a>.</p></body></html>")))
+
 (defmethod acceptor-status-message ((acceptor k-acceptor)
                                     http-status-code
                                     &rest properties
-                                    &key &allow-other-keys)
-  "Disable automatic error pages."
+                                    &key error &allow-other-keys)
+  "Error pages.  A Lisp error (ERROR is passed) shows hunchentoot's page
+   with the error and backtrace only when show-error-details-p; everyone
+   else gets the generic Kindista page.  Other status codes behave as
+   before, following *show-errors*.  Errors are logged either way by
+   hunchentoot (see acceptor-log-message)."
   (declare (ignore http-status-code properties))
-  (if *show-errors*
+  (if (if error (show-error-details-p) *show-errors*)
     (call-next-method)
-    (base-page
-      "Error"
-      (html
-        (str (page-header))
-        (:div :id "site-error"
-          (:h1 "Something unexpected has happened")
-          (:p "If this problem persists, please "
-           (:a :href "mailto:errors@kindista.org" "email our development team")
-           "."))))))
+    (generic-error-page)))
 
 (defmethod acceptor-log-message ((acceptor k-acceptor) (log-level (eql :error)) format-string &rest format-arguments)
   "Print extra information when logging an error. Sends a formatted
