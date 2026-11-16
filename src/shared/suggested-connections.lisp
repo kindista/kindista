@@ -214,11 +214,11 @@ Sorts them according to a rubric that takes into account if they are following t
                                      :name "submit"
                                      "x")))
 
-                    (:h2 (:a :href link (str name)))
+                    (:h2 (:a :href (escape-attr link) (str name)))
                     (if (getf reasons :following-user-p)
                       (htm (:p "Added you to their contacts"))
                       (aif (getf reasons :num-of-mutuals)
-                        (htm (:p (:a :href (s+ link "/connections")
+                        (htm (:p (:a :href (escape-attr (s+ link "/connections"))
                                   (str (pluralize it "mutual connection")))))
                         (awhen (getf reasons :mutual-groups)
                           (htm (:p "Also a member of "

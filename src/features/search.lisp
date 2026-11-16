@@ -706,7 +706,7 @@
     (:form :method "post" :action "/settings" :style style :class class
       (str (csrf-html))
       (:strong :class (when search "small") (str text))
-      (:input :type "hidden" :name "next" :value next-url)
+      (:input :type "hidden" :name "next" :value (escape-attr next-url))
       (str (distance-selection-dropdown (user-distance) :auto-submit t))
       " "
       (:input :type "submit" :class "no-js" :value "apply"))))
@@ -716,7 +716,7 @@
     (:form :method "post" :action "/settings" :class class
       (str (csrf-html))
       (:strong :class "small" (str text))
-      (:input :type "hidden" :name "next" :value next-url)
+      (:input :type "hidden" :name "next" :value (escape-attr next-url))
       (let ((distance (user-rdist)))
         (htm
           (:select :class "distance-selection" :name "rdist" :onchange "this.form.submit();"
@@ -876,7 +876,7 @@
            (extra-s (when (> extra 1) "s")))
       (html
         (:div :class "more-results"
-          (:a :href url (str (strcat "see "
+          (:a :href (escape-attr url) (str (strcat "see "
                                      extra
                                      " more "
                                      (if (string= type "person")

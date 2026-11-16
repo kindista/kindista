@@ -454,7 +454,7 @@
                  (html-text newtext)))
           "..."
           (when see-more
-            (htm (:a :href see-more
+            (htm (:a :href (escape-attr see-more)
                      :style (when email
                               "color: #5c8a2f; font-weight: bold; text-decoration: none;"
                               )
@@ -482,6 +482,14 @@
     (escape-for-html (princ-to-string value))
     ""))
 
+(defun escape-attr (value)
+  "VALUE escaped for use as a cl-who attribute value, which cl-who does not
+   escape itself.  NIL and T pass through unchanged so cl-who still omits the
+   attribute (NIL) or writes it in its minimized form (T)."
+  (if (or (null value) (eq value t))
+    value
+    (escape-for-html (princ-to-string value))))
+
 (defun html-text (string)
   (if string
     (regex-replace-all "\\n" (escape-for-html string) "<br>")
@@ -503,13 +511,13 @@
   (html
     (dolist (state '("AL" "AK" "AZ" "AR" "CA" "CO" "CT" "DE" "DC" "FL" "GA" "HI" "ID" "IL" "IN" "IA" "KS" "KY" "LA" "ME" "MD" "MA" "MI" "MN" "MS" "MO" "MT" "NE" "NV" "NH" "NJ" "NM" "NY" "NC" "ND" "OH" "OK" "OR" "PA" "RI" "SC" "SD" "TN" "TX" "UT" "VT" "VA" "WA" "WV" "WI" "WY"))
       (htm
-        (:option :value state (str state))))))
+        (:option :value (escape-attr state) (str state))))))
 
 (defun state-options (&optional selected)
   (html
     (dolist (state '("AL" "AK" "AZ" "AR" "CA" "CO" "CT" "DE" "DC" "FL" "GA" "HI" "ID" "IL" "IN" "IA" "KS" "KY" "LA" "ME" "MD" "MA" "MI" "MN" "MS" "MO" "MT" "NE" "NV" "NH" "NJ" "NM" "NY" "NC" "ND" "OH" "OK" "OR" "PA" "RI" "SC" "SD" "TN" "TX" "UT" "VT" "VA" "WA" "WV" "WI" "WY"))
       (htm
-        (:option :value state :selected (if (equalp selected state) "selected" nil) (str state))))))
+        (:option :value (escape-attr state) :selected (if (equalp selected state) "selected" nil) (str state))))))
 
 (defun cons-assoc (cell a-list)
   (assoc cell a-list :test #'equalp))
@@ -616,11 +624,11 @@
 (defun person-link (id &key possessive)
   (let ((entity (db id)))
     (html
-      (:a :href (s+ (if (or (eql (getf entity :type) :person)
+      (:a :href (escape-attr (s+ (if (or (eql (getf entity :type) :person)
                             (eql (getf entity :type) :deleted-person-account))
                       "/people/"
                       "/groups/")
-                    (username-or-id id))
+                    (username-or-id id)))
           (str (escape-text (getf entity :name)))
           (when possessive (htm "'s "))))))
 

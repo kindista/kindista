@@ -378,7 +378,7 @@
       (:div :class "item create-event"
         (:form :method "post" :action "/invite"
           (str (csrf-html))
-          (:input :type "hidden" :name "text" :value text)
+          (:input :type "hidden" :name "text" :value (escape-attr text))
           (:h2 "Sign up for Kindista!")
           (:p "Please enter your email address below. "
            "We will send you an invitation email to complete the signup process. "
@@ -403,7 +403,7 @@
       (:div :class "item"
         (:form :method "post" :action "/invite"
           (str (csrf-html))
-          (:input :type "hidden" :name "next-url" :value (or next-url (referer)))
+          (:input :type "hidden" :name "next-url" :value (escape-attr (or next-url (referer))))
           (:h2 "Invite your friends to join Kindista!")
           (:p "You may enter multiple email addresses, separated by commas:")
           (:textarea :rows "3" :name "bulk-emails" :placeholder "Enter email addresses here..." (str (when emails emails)))
@@ -419,13 +419,13 @@
            (extra-s (when (> count 1) "s")))
       (html
         (:div :class "item confirm-invite"
-          (:form :method "post" :action (or url "/invite")
+          (:form :method "post" :action (escape-attr (or url "/invite"))
             (str (csrf-html))
-            (:input :type "hidden" :name "next-url" :value next-url)
+            (:input :type "hidden" :name "next-url" :value (escape-attr next-url))
             (when text
               (htm (:input :type "hidden" :name "text" :value (escape-for-html text))))
             (:input :type "hidden" :name "groupid" :value groupid)
-            (:input :type "hidden" :name "bulk-emails" :value bulk-emails)
+            (:input :type "hidden" :name "bulk-emails" :value (escape-attr bulk-emails))
             (:h2 "Review your invitation" (str extra-s))
             (:h3 (str (strcat count " ")) "Recipient" (str extra-s) ":")
             (dolist (email emails)

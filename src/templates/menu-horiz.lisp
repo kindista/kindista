@@ -28,7 +28,7 @@
   (html
     (:div :class "horiz"
       (dolist (item contents)
-        (htm (:a :href (first item)
+        (htm (:a :href (escape-attr (first item))
                  :class "blue button"
                  (:span
                    (str (icon (second item)))

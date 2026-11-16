@@ -78,7 +78,7 @@
                                 (strcat* "1" other  " person"))))
         (unnamed-lovers-link (awhen unnamed-lovers-text
                                (html
-                                 (:a :href (url-compose item-url "show-loves" item-id)
+                                 (:a :href (escape-attr (url-compose item-url "show-loves" item-id))
                                    (str it))))))
   "lists users who love an item.
    includes self as 'you', then the named-links of up to 5 of the user's contacts

@@ -60,11 +60,11 @@
            :name image-form-name
            :id image-form-name
            :class (or class "submit-image")
-           :action action
+           :action (escape-attr action)
            :enctype "multipart/form-data"
       (str (csrf-html))
-      (:input :type "hidden" :name "next" :value next)
-      (when on (htm (:input :type "hidden" :name "on" :value on)))
+      (:input :type "hidden" :name "next" :value (escape-attr next))
+      (when on (htm (:input :type "hidden" :name "on" :value (escape-attr on))))
       (:label :for input-id (str button))
       (:input :type "file"
               :id input-id
@@ -149,11 +149,11 @@
          (dolist (image-id images)
            (htm
              (:div :class "activity-image"
-               (:img :src (get-image-thumbnail image-id 300 300)
-                     :alt (case (getf item :type)
+               (:img :src (escape-attr (get-image-thumbnail image-id 300 300))
+                     :alt (escape-attr (case (getf item :type)
                             (:offer "offer")
                             (:request "request")
-                            (:gratitude "gift")))
+                            (:gratitude "gift"))))
                (when (or (eql *userid* by)
                          adminp
                          (getf *user* :admin))
@@ -161,7 +161,7 @@
                    (:form :method "post" :action (strcat "/image/" image-id)
                      (str (csrf-html))
                      (:input :type "hidden" :name "item-id" :value item-id)
-                     (:input :type "hidden" :name "next" :value (script-name*))
+                     (:input :type "hidden" :name "next" :value (escape-attr (script-name*)))
                      (:button :class "simple-link green"
                               :type "submit"
                               :name "rotate-image"

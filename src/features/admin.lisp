@@ -83,7 +83,7 @@
                          (:p (:strong "Tags: ")
                           (str (format nil *english-list* (getf data :tags))))
                          (:form :method "post"
-                                :action (strcat "/" type "s/" id)
+                                :action (escape-attr (strcat "/" type "s/" id))
                            (str (csrf-html))
                            (:button :type "submit"
                                     :class "cancel"
@@ -103,7 +103,7 @@
                         (str (humanize-universal-time (getf person :created))))
                       (:p (:strong "ID: ") (str id))
                       (:p (:strong "Email: ")
-                       (:a :href (s+ "mailto:" email) (str email)))
+                       (:a :href (escape-attr (s+ "mailto:" email)) (str email)))
                       (:p (:strong "Location: ") (str (awhen (getf person :address) it)))
                       (dolist (item items)
                         (let* ((id (result-id item))

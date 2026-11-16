@@ -36,9 +36,9 @@
                      (getf group place)))))
      (html
       (:div :class "card"
-        (:div :class "image" (:a :href link (:img :alt id :src (get-avatar-thumbnail id 300 300))))
+        (:div :class "image" (:a :href (escape-attr link) (:img :alt id :src (get-avatar-thumbnail id 300 300))))
         (:div :class "card-details"
-          (:h3 (:a :href link
+          (:h3 (:a :href (escape-attr link)
                  (str name))
            (unless (getf group :active)
              (htm (:strong :class "gray" " (Deactivated account)"))))
@@ -53,6 +53,6 @@
               (htm
                 (:p "within " (str (distance-string it))))))
 
-          (htm (:p (:a :href (s+ link "/members" )
+          (htm (:p (:a :href (escape-attr (s+ link "/members" ))
                    (str (strcat members " member"))
                    (str (when (or (eql members 0) (> members 1)) "s")))))))))))

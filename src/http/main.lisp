@@ -772,7 +772,7 @@
 (defun page-header (&optional extra)
   (html
     (:div :id "header"
-     (:a :id "logo" :href (if *user* "/home" "/") (:img :id "symbol" :src "/media/logo.png" :alt "kindista"))
+     (:a :id "logo" :href (escape-attr (if *user* "/home" "/")) (:img :id "symbol" :src "/media/logo.png" :alt "kindista"))
      ;(:h1 "kindista")
      (when extra
        (str extra)))))
@@ -780,13 +780,13 @@
 (defun icon (type &optional alt)
   (html
     (:img :class "icon"
-          :src (s+ "/media/icons/" type ".png")
-          :alt (or alt " "))))
+          :src (escape-attr (s+ "/media/icons/" type ".png"))
+          :alt (escape-attr (or alt " ")))))
 
 (defun menu-item (title slug &optional selected count)
   (html
     (:li :class (when selected "selected")
-      (:a :href (s+ "/" slug)
+      (:a :href (escape-attr (s+ "/" slug))
           (str (icon slug))
           (str title)
           (when count
@@ -886,13 +886,13 @@
           (:input :type "text"
                   :class "username"
                   :name "username"
-                  :value (get-parameter "retry")))
+                  :value (escape-attr (get-parameter "retry"))))
         (:label "Password"
           (:input :type "password"
                   :class "password"
                   :name "password"))
          (awhen (get-parameter-string "next")
-          (htm (:input :type "hidden" :name "next" :value it)))
+          (htm (:input :type "hidden" :name "next" :value (escape-attr it))))
         (:button :type "submit" :class "yes" "Log in")
         (:a :href "/reset" :class "reset" "Forgot your password?")))))
 
@@ -974,13 +974,13 @@
                              (:td :rowspan "2"
                                (if (getf *user* :avatar)
                                  (htm
-                                   (:a :href link
+                                   (:a :href (escape-attr link)
                                      (:img :src (get-avatar-thumbnail *userid* 100 100 :filetype "png") :alt "")))
                                  (htm
                                    (:div :class "profile-pic small"
                                      (:img :src (get-avatar-thumbnail *userid* 100 100 :filetype "png") :alt "")
                                      (str (add-profile-picture-prompt))))))
-                             (:td (:a :href link (str (escape-text (getf *user* :name))))))
+                             (:td (:a :href (escape-attr link) (str (escape-text (getf *user* :name))))))
                            (:tr
                              (:td
                                (:a :class (when (eq selected :settings) "selected") :href "/settings" "Settings")
@@ -1036,14 +1036,14 @@
                (:blockquote :class "review-text " (cl-who:esc text)))))
       (when image-id
         (htm (:img :class "activity-image"
-                   :src (get-image-thumbnail image-id 300 300)
-                   :alt type)))
-      (:form :method "post" :action url :class "item confirm-delete"
+                   :src (escape-attr (get-image-thumbnail image-id 300 300))
+                   :alt (escape-attr type))))
+      (:form :method "post" :action (escape-attr url) :class "item confirm-delete"
         (str (csrf-html))
         (awhen item-id
-          (htm (:input :type "hidden" :name "item-id" :value it)))
+          (htm (:input :type "hidden" :name "item-id" :value (escape-attr it))))
         (awhen next-url
-          (htm (:input :type "hidden" :name "next" :value it)))
+          (htm (:input :type "hidden" :name "next" :value (escape-attr it))))
         (when inappropriate-item
           (htm
             (:input :type "hidden" :name "delete-inappropriate-item")
@@ -1056,7 +1056,7 @@
               (str (html-text (deleted-invalid-item-reply-text (db (db item-id :by) :name)
                                                                (getf *user* :name)
                                                                type))))))
-        (:a :href next-url "No, I didn't mean it!")
+        (:a :href (escape-attr next-url) "No, I didn't mean it!")
         (:button :class "yes" :type "submit" :class "submit" :name "really-delete" "Yes")))
     :class class))
 
@@ -1070,12 +1070,12 @@
           (htm (:div :class "details" (str details))))
         (when fine-print
           (htm (:div :class "fine-print" (str fine-print))))
-        (:form :method "post" :action url :class "item confirm-delete"
+        (:form :method "post" :action (escape-attr url) :class "item confirm-delete"
           (str (csrf-html))
           (awhen item-id
-            (htm (:input :type "hidden" :name "item-id" :value it)))
+            (htm (:input :type "hidden" :name "item-id" :value (escape-attr it))))
           (awhen next-url
-            (htm (:input :type "hidden" :name "next" :value it)))
-          (:a :href next-url "No, I didn't mean it!")
+            (htm (:input :type "hidden" :name "next" :value (escape-attr it))))
+          (:a :href (escape-attr next-url) "No, I didn't mean it!")
           (:button :class "yes" :type "submit" :class "submit" :name post-parameter (str (or button-text "Yes"))))))))
 

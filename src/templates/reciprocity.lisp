@@ -86,13 +86,13 @@
           " is requesting:")
         (:div :class "recip-details"
           (awhen (getf request :title)
-            (htm (:div (:strong (:a :href url (str (html-text it)))))))
+            (htm (:div (:strong (:a :href (escape-attr url) (str (html-text it)))))))
           (awhen (getf request :details)
             (htm (:div (str (ellipsis it :length 120 :see-more url)))))
           (when (and *userid* (not (= *userid* user-id)))
             (htm
               (:div :class "recip-reply"
-                (:a :href (url-compose (s+ url "/reply") "next" (request-uri*))
+                (:a :href (escape-attr (url-compose (s+ url "/reply") "next" (request-uri*)))
                     "Reply")
                 (when more-requests
                   (htm

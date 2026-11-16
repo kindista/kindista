@@ -43,7 +43,7 @@
          (:h2 (str (if blog-p
                      "Submit new blog entry"
                      "Send broadcast email" )))
-         (:form :action action-url
+         (:form :action (escape-attr action-url)
                 :name "broadcast-form"
                 :enctype "multipart/form-data"
                 :method "post"
@@ -58,25 +58,25 @@
                      :name "from"
                      :id "from"
                      :placeholder "\"Benjamin Crandall\" <ben@kindista.org>"
-                     :value from))
+                     :value (escape-attr from)))
            (:div
              (:label :class (error? "author-id")
                      :for "author-id" "Kindista username or id:")
              (:input :type "text"
                :id "author-id"
                :name "author-id"
-               :value (or author-id (username-or-id *userid*))))
+               :value (escape-attr (or author-id (username-or-id *userid*)))))
            (:div
              (:label :class (error? "subject")
                      :for "subject" (str (if blog-p "Title:" "Subject:")))
              (:input :type "text"
                      :id "subject"
                      :name "subject"
-                     :value subject))
+                     :value (escape-attr subject)))
            (:textarea :name "markdown"
-                      :placeholder (if blog-p
+                      :placeholder (escape-attr (if blog-p
                                      "Email teaser text..."
-                                     "Use text field OR file upload.  Not Both.")
+                                     "Use text field OR file upload.  Not Both."))
                       (if markdown (str markdown)))
            (when blog-p
              (htm
@@ -85,7 +85,7 @@
                  (:input :type "text"
                          :id "tags"
                          :name "tags"
-                         :value tags))))
+                         :value (escape-attr tags)))))
            (:div
              (:span :class (error? "markdown-file")
                "Add a markdown file:")
@@ -305,7 +305,7 @@
                                 (str html-broadcast)
                                 (:div :style *style-p*
                                  (:a :style *style-a*
-                                     :href blog-link
+                                     :href (escape-attr blog-link)
                                      "Read the full essay here")))
                               html-broadcast))
                 (broadcast (create-broadcast :path saved-file-path

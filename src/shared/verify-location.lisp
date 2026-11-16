@@ -26,11 +26,11 @@
       (:div :class "item"
         (:h2 (str page-title))
         (str (static-google-map :size "280x150" :zoom 12 :lat lat :long long))
-        (:form :method "post" :action url
+        (:form :method "post" :action (escape-attr url)
           (str (csrf-html))
           (:h3 "Is this location correct?")
-          (:input :type "hidden" :name "lat" :value lat)
-          (:input :type "hidden" :name "long" :value long)
+          (:input :type "hidden" :name "lat" :value (escape-attr lat))
+          (:input :type "hidden" :name "long" :value (escape-attr long))
           (do ((params parameters (cddr params)))
               ((not params))
               (flet ((hidden-input (value)

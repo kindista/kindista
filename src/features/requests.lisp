@@ -117,9 +117,9 @@
             (:div :class "inventory-item-page"
               (when self
                 (str (menu-horiz
-                       (html (:a :href (s+ "/people/"
+                       (html (:a :href (escape-attr (s+ "/people/"
                                            (username-or-id)
-                                           "/requests")
+                                           "/requests"))
                               "show my requests"))
                       ;to manually go through all items and create matchmakers for them
                       ;(html (:a :href "/admin/matchmaker"

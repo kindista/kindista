@@ -23,11 +23,11 @@
       (:div :class "item"
        (when (> page 1)
          (htm
-           (:a :href (strcat url "?p=0") "&larr; first page ")))
+           (:a :href (escape-attr (strcat url "?p=0")) "&larr; first page ")))
        (when (> page 0)
          (htm
-           (:a :href (strcat url "?p=" (- page 1)) "&larr; previous page")))
+           (:a :href (escape-attr (strcat url "?p=" (- page 1))) "&larr; previous page")))
        "&nbsp;"
        (when more
          (htm
-           (:a :style "float: right;" :href (url-compose url "p" (+ page 1)) "next page &rarr;")))))))
+           (:a :style "float: right;" :href (escape-attr (url-compose url "p" (+ page 1))) "next page &rarr;")))))))

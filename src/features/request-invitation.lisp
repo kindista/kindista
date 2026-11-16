@@ -85,14 +85,14 @@
                                                           (str (csrf-html))
           (:div
             (:label :for "name" "Full Name")
-            (:input :type "text" :name "name" :value name :placeholder "Enter your full name"))
+            (:input :type "text" :name "name" :value (escape-attr name) :placeholder "Enter your full name"))
           (:div
             (:label :for "email" "Email Address")
-            (:input :type "text" :name "email" :value email :placeholder "Please enter your email address"))
+            (:input :type "text" :name "email" :value (escape-attr email) :placeholder "Please enter your email address"))
 
           (:div
             (:label :for "address" "Street Address (for information on how we use your location data, please see our " (:a :href "/privacy" "privacy policy")").")
-            (:input :type "text" :name "address" :value address :placeholder "Please enter your street address"))
+            (:input :type "text" :name "address" :value (escape-attr address) :placeholder "Please enter your street address"))
 
           (:div
             (:label :for "offering" "Please tell us about your skills and what you would like to share with your community: (minimum 150 characters)")

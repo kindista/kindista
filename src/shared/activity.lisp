@@ -26,18 +26,18 @@
 
 (defun comment-button (url)
   (html
-    (:form :method "GET" :action url
+    (:form :method "GET" :action (escape-attr url)
       (:input :type "submit" :value "Discuss"))))
 
 (defun flag-button (url)
   (html
-    (:form :method "GET" :action (s+ url "/flag")
+    (:form :method "GET" :action (escape-attr (s+ url "/flag"))
       (:input :type "submit" :value "Flag"))))
 
 
 (defun activity-icons (&key url hearts)
   (html
-    (:a :class "icons" :href url
+    (:a :class "icons" :href (escape-attr url)
       (when (and hearts (> hearts 0))
         (htm
           (:img :alt "love:" :src "/media/icons/heart16.png") 
@@ -72,21 +72,21 @@
          (htm
            (awhen primary-action
              (htm
-               (:form :class "primary-action" :method "post" :action url
+               (:form :class "primary-action" :method "post" :action (escape-attr url)
                  (str (csrf-html))
                 (:input :type "hidden"
                  :name "next"
                  ;; don't use anchor link. otherwise user can't see
                  ;; the success flash after they post a reply
-                 :value (request-uri*))
+                 :value (escape-attr (request-uri*)))
                 (dolist (item (getf it :hidden))
                   (htm (:input :type "hidden"
                         :name (car item)
-                        :value (cdr item))))
+                        :value (escape-attr (cdr item)))))
                 (:button :type "submit"
                  :class "small blue primary-action"
                  :name (getf it :name)
-                 :value (getf it :value)
+                 :value (escape-attr (getf it :value))
                  (when (getf it :image)
                    (str (getf it :image)))
                  ;; following needs div instead of span because of a
@@ -95,17 +95,17 @@
            (:div :class "actions"
              (:form :method "post" :action (strcat "/love/" id)
                (str (csrf-html))
-               (:input :type "hidden" :name "next" :value next)
+               (:input :type "hidden" :name "next" :value (escape-attr next))
                (if (find id (getf *user* :loves))
                  (htm (:input :type "submit" :name "unlove" :value "Loved"))
                  (htm (:input :type "submit" :name "love" :value "Love"))))
-             (:form :method "post" :action url
+             (:form :method "post" :action (escape-attr url)
                (str (csrf-html))
                (:input :type "hidden"
                        :name "next"
                        ;; don't use anchor link. otherwise user can't see
                        ;; the success flash after they post a reply
-                       :value (request-uri*))
+                       :value (escape-attr (request-uri*)))
                (when reply
                  (htm
                   " &middot; "
@@ -113,7 +113,7 @@
                (when matchmaker
                  (htm
                   " &middot; "
-                  (:a :href (url-compose url "selected" "matchmaker")
+                  (:a :href (escape-attr (url-compose url "selected" "matchmaker"))
                    "Matchmaker")))
                (when delete ;for gift-activity-items
                  (htm
@@ -161,7 +161,7 @@
                      (str (facebook-share-button url))
 
                    (htm
-                     (:form :method "post" :action url
+                     (:form :method "post" :action (escape-attr url)
                        (str (csrf-html))
                        " &middot; "
                        (:input :type "submit" :name "publish-facebook" :value "Share on Facebook")
@@ -212,7 +212,7 @@
       :loves (loves item-id)
       ;:comments (length (comments item-id))
       :content (html
-                 (:h3 (:a :href item-url
+                 (:h3 (:a :href (escape-attr item-url)
                                 (str
                                   (if truncate
                                     (ellipsis
@@ -310,7 +310,7 @@
       :content (html
                  (:p (str (person-link author))
                      " expressed "
-                     (:a :href item-url "gratitude")
+                     (:a :href (escape-attr item-url) "gratitude")
                      " for "
                      (str (name-list (getf data :subjects)
                                      :maximum-links 100))
@@ -431,7 +431,7 @@
                      (html (:h3 :class "timestamp red" "inactive")))))
 
   (when self
-    (asetf timestamp (html (:a :href renew-link (str it)))))
+    (asetf timestamp (html (:a :href (escape-attr renew-link) (str it)))))
 
   (activity-item :id item-id
                  :url item-url
@@ -521,7 +521,7 @@
                  (htm (str (icon (if requestp "requests" "offers")))))
                (awhen title
                  (htm (:h3 :class "inventory-title"
-                        (:a :href item-url
+                        (:a :href (escape-attr item-url)
                           (str (if q
                                  (highlight-stems-in-text q it)
                                  it)))))))))
@@ -565,7 +565,7 @@
   (html
     (dolist (tag tags)
       (htm
-        (:a :href (url-compose (strcat "/" type "s") "kw" tag) (str tag))
+        (:a :href (escape-attr (url-compose (strcat "/" type "s") "kw" tag)) (str tag))
         (unless (eql tag (car (last tags)))
           (htm
             " &middot; "))))))
@@ -576,8 +576,8 @@
       (dolist (image-id images)
         (htm
           (:div :class "border"
-           (:a :href url (:img :src (get-image-thumbnail image-id 70 70)
-                               :alt alt))))))))
+           (:a :href (escape-attr url) (:img :src (escape-attr (get-image-thumbnail image-id 70 70))
+                               :alt (escape-attr alt)))))))))
 
 (defun activity-items (items &key (page 0) (count 30) (url "/home")
                              (paginate t) (location t) reciprocity show-tags)
@@ -621,11 +621,11 @@
                     (:div :class "item"
                      (when (> page 0)
                        (htm
-                         (:a :href (strcat url "?p=" (- page 1)) "< previous page")))
+                         (:a :href (escape-attr (strcat url "?p=" (- page 1))) "< previous page")))
                      "&nbsp;"
                      (when (cdr items)
                        (htm
-                         (:a :style "float: right;" :href (strcat url "?p=" (+ page 1)) "next page >"))))))))))))
+                         (:a :style "float: right;" :href (escape-attr (strcat url "?p=" (+ page 1))) "next page >"))))))))))))
 
 (defun local-activity-items
   (&key (page 0)

@@ -57,15 +57,15 @@
       (when groupid
         (if (equal tab "public")
           (htm (:li :class "selected" "Public Info"))
-          (htm (:li (:a :href (url-compose "/settings/public" "groupid" groupid)
+          (htm (:li (:a :href (escape-attr (url-compose "/settings/public" "groupid" groupid))
                         "Public Info"))))
         (if (equal tab "admin")
           (htm (:li :class "selected" "Admin Roles"))
-          (htm (:li (:a :href (url-compose "/settings/admin-roles" "groupid" groupid)
+          (htm (:li (:a :href (escape-attr (url-compose "/settings/admin-roles" "groupid" groupid))
                         "Admin Roles")))))
       (if (equal tab "communication")
         (htm (:li :class "selected" "Communication Settings"))
-        (htm (:li (:a :href (url-compose "/settings/communication" "groupid" groupid)
+        (htm (:li (:a :href (escape-attr (url-compose "/settings/communication" "groupid" groupid))
                       "Communication Settings"))))
       (when (and (not groupid)
                  (or *enable-facebook-login*
@@ -102,7 +102,7 @@
             (if editable
               (if form-markup
                 (htm (:form :method method
-                            :action action
+                            :action (escape-attr action)
                             (when (string-equal method "post")
                               (str (csrf-html)))
                             (:div :class "content-container"
@@ -122,7 +122,7 @@
                     (:div :class "current-value" (str body))
                     (:div :class "buttons"
                       (:a :class "yes small"
-                          :href (url-compose *base-url* "edit" item)
+                          :href (escape-attr (url-compose *base-url* "edit" item))
                           (or (str edit-text)
                               (htm "Edit"))))))))))
      (:p :class "help-text" (:em (str help-text))))))
@@ -154,7 +154,7 @@
        (:div :class "settings-avatar"
          (:img :class "bigavatar"
                :src (get-avatar-thumbnail id 300 300)
-               :alt (getf entity :name))
+               :alt (escape-attr (getf entity :name)))
          (when (getf entity :avatar)
            (htm (:form :method "post"
                        :action "/settings"
@@ -180,12 +180,12 @@
         (html
           (when groupid
             (htm (:input :type "hidden" :name "groupid" :value groupid)))
-          (:input :type "hidden" :name "next" :value *base-url*)
+          (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
             (:ul :id "names"
               (:li (:span (:input :type "text"
                                   :name "name"
-                                  :value (or group-name
-                                             (getf *user* :name))))
+                                  :value (escape-attr (or group-name
+                                             (getf *user* :name)))))
                    (unless groupid
                      (htm (:span (:strong "display name")))))
               (unless groupid
@@ -193,8 +193,8 @@
                       do (htm (:li
                                 (:span (:input :type "text"
                                                :name "aliases"
-                                               :value (awhen (nth i aliases)
-                                                        it)))
+                                               :value (escape-attr (awhen (nth i aliases)
+                                                        it))))
                                 (:span "nickname")))))))
         (html
           (:ul :id "names"
@@ -226,11 +226,11 @@
       "address"
       (if editable
         (html
-          (:input :type "hidden" :name "next" :value *base-url*)
+          (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
           (when groupid
             (htm (:input :type "hidden" :name "groupid" :value groupid)))
           (:div :class "address-input"
-           (:input :type "text" :name "address" :value address)
+           (:input :type "text" :name "address" :value (escape-attr address))
            (when groupid
              (htm
                (:br)
@@ -315,13 +315,13 @@
               (:form :method "post" :action "/settings/location"
                 (str (csrf-html))
                 (:h3 "Is this location correct?")
-                (:input :type "hidden" :name "next" :value next)
+                (:input :type "hidden" :name "next" :value (escape-attr next))
                 (when groupid
                   (htm (:input :type "hidden" :name "groupid" :value groupid)))
                 (:button :class "cancel"
                          :type "submit"
                          :name "reset-location"
-                         :value (referer)
+                         :value (escape-attr (referer))
                          "No, go back")
                 (:button :class "yes"
                          :type "submit"
@@ -337,7 +337,7 @@
     (html
       (:form :method "post" :class "password" :autocomplete "off" :action "/settings"
         (str (csrf-html))
-       (:input :type "hidden" :name "next" :value *base-url*)
+       (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
        (:div :class "submit-settings"
          (:button :class "yes small" :type "submit" "Change password"))
        (:div :class "content"
@@ -378,7 +378,7 @@
         )
     (settings-item-html "donate"
       (html
-        (:input :type "hidden" :name "next" :value *base-url*)
+        (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
         (:div
           (:label :for "donation-plan"
             "Current monthly donation: " (:strong "$" (str plan)))
@@ -447,19 +447,19 @@
                 (:input :type "text"
                         :id "name"
                         :name "name"
-                        :value name))
+                        :value (escape-attr name)))
               (:li :class "full"
                 (:label :for "address" "*Address")
                 (:input :type "text"
                         :id "address"
                         :name "address"
-                        :value address))
+                        :value (escape-attr address)))
               (:li :class "half"
                 (:label :for "city" "*City")
                 (:input :type "text"
                         :id "city"
                         :name "city"
-                        :value city))
+                        :value (escape-attr city)))
               (:li :class "quarter"
                 (:label :for "state" "*State")
                 (:select :name "state"
@@ -468,7 +468,7 @@
                 (:label :for "zip" "*Zip")
                 (:input :type "text"
                         :name "zip"
-                        :value zip)))
+                        :value (escape-attr zip))))
 
             (:h3 "Credit card info")
             (str (credit-card-details-form :show-error t :card card))
@@ -572,13 +572,13 @@
                          (:button :class "simple-link green"
                           :name "make-email-primary"
                           :type "submit"
-                          :value email
+                          :value (escape-attr email)
                           "Make primary")
                          (:span "|")
                          (:button :class "simple-link red"
                           :name "remove-email"
                           :type "submit"
-                          :value email
+                          :value (escape-attr email)
                           "Remove")))))
           (dolist (invite-id pending)
             (let ((email (getf (db invite-id) :recipient-email)))
@@ -608,9 +608,9 @@
                          (:div :class "controls"
                           (when (not editable)
                             (htm
-                              (:a :href (url-compose "/settings/communication"
+                              (:a :href (escape-attr (url-compose "/settings/communication"
                                                      "edit" "email"
-                                                     "activate" email)
+                                                     "activate" email))
                                   "Enter code")
                               (:span "|")
                               (:button :type "submit"
@@ -622,7 +622,7 @@
                               (:button :class "simple-link red"
                                :name "remove-pending-email"
                                :type "submit"
-                               :value email
+                               :value (escape-attr email)
                                "Remove"))))))))))))
          (cond
           ((not editable)
@@ -726,9 +726,9 @@
         "notifications"
         (html
           (awhen (get-parameter-string "k")
-            (htm (:input :type "hidden" :name "k" :value it)))
+            (htm (:input :type "hidden" :name "k" :value (escape-attr it))))
           (awhen (get-parameter-string "email")
-            (htm (:input :type "hidden" :name "email" :value it)))
+            (htm (:input :type "hidden" :name "email" :value (escape-attr it))))
           (when groupid
             (htm (:input :type "hidden" :name "groupid" :value groupid)))
           (:ul :class "padding-top"
@@ -815,14 +815,14 @@
 (defun settings-identity-selection-html (selected groups &key userid (url "/settings"))
 "Groups should be an a-list of (groupid . group-name)"
   (html
-    (:form :method "post" :action url
+    (:form :method "post" :action (escape-attr url)
       (str (csrf-html))
       ;; for unsubscribing to email notifications when not logged in
       (awhen (get-parameter-string "k")
-        (htm (:input :type "hidden" :name "k" :value it)))
+        (htm (:input :type "hidden" :name "k" :value (escape-attr it))))
       (awhen (get-parameter-string "email")
-        (htm (:input :type "hidden" :name "email" :value it)))
-      (:input :type "hidden" :name "tab" :value (script-name*))
+        (htm (:input :type "hidden" :name "email" :value (escape-attr it))))
+      (:input :type "hidden" :name "tab" :value (escape-attr (script-name*)))
       (:strong "Viewing settings for: ")
       (str (identity-selection-html selected
                                     groups
@@ -1060,9 +1060,9 @@
      "Unsubscribe"
      (html
        (awhen (get-parameter-string "k")
-         (htm (:input :type "hidden" :name "k" :value it)))
+         (htm (:input :type "hidden" :name "k" :value (escape-attr it))))
        (awhen (get-parameter-string "email")
-         (htm (:input :type "hidden" :name "email" :value it)))
+         (htm (:input :type "hidden" :name "email" :value (escape-attr it))))
        (:p (:strong "Warning: If you unsubscribe from all notifications, you will not recieve email notifications when people post gratitude about you or want to share with you."))
        (:p "If you only want to unsubscribe from notifications sent by our system (and still want messages from other Kindista members), please adjust your individual notification preferences above."))
      :editable t
@@ -1268,7 +1268,7 @@
                             (html
                               (:form :method "get"
                                      :class "invite-member-result"
-                                     :action (strcat "/settings/admin-roles" )
+                                     :action (escape-attr (strcat "/settings/admin-roles" ))
                                  (:input :type "hidden" :name "groupid" :value groupid)
                                  (str
                                    (person-card
@@ -1277,7 +1277,7 @@
                                      :button (html
                                                (:button :class "yes"
                                                         :name "add-admin"
-                                                        :value (car person-cons)
+                                                        :value (escape-attr (car person-cons))
                                                         :type "submit"
                                                         "Make admin"))))))))
                      (if (and (get-parameter "search-name")

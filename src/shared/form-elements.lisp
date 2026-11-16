@@ -30,7 +30,7 @@
              :onchange (when auto-submit "this.form.submit()")
       (loop for num from 1 to end
             do (htm
-                 (:option :value (strcat num)
+                 (:option :value (escape-attr (strcat num))
                           :selected (when (eql selected num) "")
                           (str (strcat num))))))))
 
@@ -65,7 +65,7 @@
                    selected)))
     (html
       (:div :class "form-elements"
-        (awhen next (htm (:input :type "hidden" :name "next" :value it)))
+        (awhen next (htm (:input :type "hidden" :name "next" :value (escape-attr it))))
         (:select :name "group-category"
                  :class (s+ "group-category-selection " class)
                  :onchange "this.form.submit()"
@@ -75,7 +75,7 @@
                            :selected "selected"
                      "Please select ...")))
            (dolist (option default-options)
-             (htm (:option :value option
+             (htm (:option :value (escape-attr option)
                            :selected (when (string= selected option) "")
                            (str (string-capitalize option)))))
            (:option :value "other"
@@ -128,7 +128,7 @@
                         (db userid :name)))
                " ")
       (dolist (group (safe-sort groups #'string< :key #'cdr))
-        (htm (:option :value (car group)
+        (htm (:option :value (escape-attr (car group))
                       :selected (when (eql selected (car group)) "")
                       (str (cdr group))" "))))))
 
@@ -140,7 +140,7 @@
                                        "expiration")
                           "focus")
       (dolist (option '("1-week" "1-month" "3-months" "1-year" "3-years"))
-        (htm (:option :value option
+        (htm (:option :value (escape-attr option)
                       :selected (when (equalp selected option) "")
                       (str (ppcre:regex-replace-all "-" option " "))))))))
 
@@ -211,7 +211,7 @@
                             :checked (when (or (not groups-selected)
                                                (find (car group) groups-selected))
                                        "checked")
-                            :value (car group))
+                            :value (escape-attr (car group)))
                     (:span (str (cdr group))
                            (str (when (= (car group) +kindista-id+)
                                   " group account "))
@@ -227,12 +227,12 @@
                             :name "groups-selected"
                             :checked (when (member (car group) groups-selected)
                                        "checked")
-                            :value (car group)
+                            :value (escape-attr (car group))
                             (str (cdr group))
                             (str (when (= (car group) +kindista-id+)
                                  " group account "))
                             " members")))))
-            (htm (:input :type "hidden" :name "groups-selected" :value (caar my-groups))))))
+            (htm (:input :type "hidden" :name "groups-selected" :value (escape-attr (caar my-groups)))))))
       (when (and groups-user-has-left restrictedp)
         (let ((plural (> (length groups-user-has-left) 1)))
           (htm

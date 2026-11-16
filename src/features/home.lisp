@@ -166,7 +166,7 @@
             (:input :type "text"
                     :name "address"
                     :placeholder "1600 Pennsylvania Avenue NW, Washington, DC"
-                    :value (getf *user* :address))
+                    :value (escape-attr (getf *user* :address)))
             (:button :type "submit" :class "submit yes input-height" "Next"))
           )))
     :hide-menu t))

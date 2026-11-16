@@ -36,9 +36,9 @@
                      :autocomplete "off"
                      :action "/reset"
                 (str (csrf-html))
-                 (:input :type "hidden" :name "email" :value email)
+                 (:input :type "hidden" :name "email" :value (escape-attr email))
                  (if (and token (not (string= token "")))
-                   (htm (:input :type "hidden" :name "token" :value token))
+                   (htm (:input :type "hidden" :name "token" :value (escape-attr token)))
                    (htm
                      (:div
                        (:label "Security code:"

@@ -190,7 +190,7 @@
     (html
       (:span :class "timestamp" :data-time time :data-type type
         (if url
-          (htm (:a :href url (str inner)))
+          (htm (:a :href (escape-attr url) (str inner)))
           (str inner))))))
 
 (defun format-month-for-activity-charts (universal-time)

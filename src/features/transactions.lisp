@@ -506,7 +506,7 @@
                  (not violates-terms))
         (htm
           (:div :class "transaction-option"
-            (:a :href (url-compose url "post-gratitude" "t")
+            (:a :href (escape-attr (url-compose url "post-gratitude" "t"))
               (:div (str (icon "heart-person")))
               (:div (str (s+ subject " have gratitude to share about "
                              other-party-name
@@ -520,14 +520,14 @@
                      (:button :type "submit"
                       :class "simple-link"
                       :name name
-                      :value value
+                      :value (escape-attr value)
                       (:div (str icon))
                       (:div (str (if (eq on-type :request)
                                      request-text offer-text)))))))))
 
         (unless violates-terms
           (htm
-            (:form :method "post" :action url
+            (:form :method "post" :action (escape-attr url)
               (str (csrf-html))
 
               (str (transaction-button
@@ -575,9 +575,9 @@
         (when (and (find "deactivate" transaction-options :test #'string=)
                    (not violates-terms))
           (htm
-            (:form :method "post" :action on-url
+            (:form :method "post" :action (escape-attr on-url)
               (str (csrf-html))
-             (:input :type "hidden" :name "next" :value url)
+             (:input :type "hidden" :name "next" :value (escape-attr url))
              (str (transaction-button
                     "deactivate"
                     (icon (if (eql on-type :offer)
@@ -590,7 +590,7 @@
 
        (when comment-p
          (htm (:div :class "transaction-option"
-                 (:a :href (url-compose url "add-comment" "t")
+                 (:a :href (escape-attr (url-compose url "add-comment" "t"))
                    (:div (str (icon "comment")))
                    (:div (str (s+ "Reply to "
                                   other-party-name
@@ -662,7 +662,7 @@
        (htm
          (:blockquote
            (:strong
-             (:a :href inventory-url
+             (:a :href (escape-attr inventory-url)
                  (str (ellipsis (or (getf on-item :title)
                                     (getf on-item :details)))))))))
 

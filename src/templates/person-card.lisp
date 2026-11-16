@@ -33,7 +33,7 @@
            (str it)))
 
        (:div :class "image"
-        (:a :href link (:img :alt id :src (get-avatar-thumbnail id 100 100))))
+        (:a :href (escape-attr link) (:img :alt id :src (get-avatar-thumbnail id 100 100))))
 
         (awhen button
           (htm
@@ -41,7 +41,7 @@
               (str (v-align-middle (str it))))))
 
         (:div :class "card-details"
-         (:h3 (:a :href link
+         (:h3 (:a :href (escape-attr link)
                (str name)))
 
 
@@ -55,7 +55,7 @@
            (progn
              (awhen city (htm (:p "Lives in " (str it))))
              (when mutuals
-               (htm (:p (:a :href (s+ link "/connections" )
+               (htm (:p (:a :href (escape-attr (s+ link "/connections" ))
                          (str (pluralize mutuals
                                          " mutual connection")))))))))))))
 
@@ -110,7 +110,7 @@
                                              (username-or-id random-group))
                                 (str (db random-group :name)))))))
                          ((eql key :num-of-mutuals)
-                          (htm (:p (:a :href (strcat link "/connections")
+                          (htm (:p (:a :href (escape-attr (strcat link "/connections"))
                                       (str (pluralize value
                                                       " mutual connection")))))))))
 

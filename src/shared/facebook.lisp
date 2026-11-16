@@ -139,7 +139,7 @@
     (:meta :property "fb:app_id"
            :content *facebook-app-id*)
     (:meta :property "og:url"
-           :content (or url
+           :content (escape-attr (or url
                         (strcat* +base-url+
 
                                  typestring
@@ -147,7 +147,7 @@
                                            (string= typestring "request"))
                                    "s")
                                  "/"
-                                 id)))
+                                 id))))
     (:meta :property "og:title"
            :content (escape-for-html
                       (or title (s+ "Kindista " (string-capitalize typestring)))))
@@ -155,12 +155,12 @@
       (htm (:meta :property "og:description"
                   :content (escape-for-html it))))
     (:meta :property "og:image:secure_url"
-           :content (s+ "https://kindista.org" (or image "/media/biglogo4fb.jpg")))
+           :content (escape-attr (s+ "https://kindista.org" (or image "/media/biglogo4fb.jpg"))))
     (:meta :property "og:image"
-           :content (s+ "http://media.kindista.org"
+           :content (escape-attr (s+ "http://media.kindista.org"
                         (aif image
                           (regex-replace "/media" it "")
-                          "/biglogo4fb.jpg")))))
+                          "/biglogo4fb.jpg"))))))
 
 (defun facebook-share-button (url &optional text)
   (html
@@ -258,7 +258,7 @@
        :action "/settings/social"
        :class "inline-block"
        (str (csrf-html))
-       (:input :type "hidden" :name "next" :value next)
+       (:input :type "hidden" :name "next" :value (escape-attr next))
        (:button :class "simple-link red bold"
         :type "submit"
         :name "fb-logout"
@@ -878,7 +878,7 @@
                                      :state "user_friends_scope_granted"
                                      :re-request re-request
                                      :button-text "Allow Kindista to see my list of Facebook friends"))
-       (:a :href cancel-link :class "gray-text cancel" "Not now")))
+       (:a :href (escape-attr cancel-link) :class "gray-text cancel" "Not now")))
     :selected "people"))
 
 (defun tag-facebook-friends-html
@@ -912,10 +912,10 @@
                   (:div :class "g-recipient item"
                     (:input :type "checkbox"
                             :name "tag-fb-friend"
-                            :value (cdr pair)
+                            :value (escape-attr (cdr pair))
                             :id (cdr pair)
                             :checked "")
-                    (:label :for (cdr pair)
+                    (:label :for (escape-attr (cdr pair))
                      (:img :src (get-avatar-thumbnail (cdr pair) 70 70))
                      (str (car pair))))))))
          (:p (:button :class "cancel" :type "submit" :class "cancel" :name "cancel" "Cancel")

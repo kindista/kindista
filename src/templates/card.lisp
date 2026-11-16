@@ -25,12 +25,12 @@
 
 (defun card-button (title url &key next-url (method "GET"))
   (html
-    (:form :method method :action url
+    (:form :method method :action (escape-attr url)
       (when (string-equal method "post")
         (str (csrf-html)))
       (when next-url
-        (htm (:input :type "hidden" :name "next" :value next-url)))
-      (:input :type "submit" :value title))))
+        (htm (:input :type "hidden" :name "next" :value (escape-attr next-url))))
+      (:input :type "submit" :value (escape-attr title)))))
 
 (defun id-button (id button-name &optional alias)
   (let* ((mutuals (mutual-connections id))
@@ -71,7 +71,7 @@
         (str (activity-icons :hearts (length loves) :url url))
         (:form :method "post" :action (strcat "/love/" id)
           (str (csrf-html))
-          (:input :type "hidden" :name "next" :value (script-name*))
+          (:input :type "hidden" :name "next" :value (escape-attr (script-name*)))
           (if (member id (loves *userid*))
             (htm (:input :type "submit" :name "unlove" :value "Loved"))
             (htm (:input :type "submit" :name "love" :value "Love")))

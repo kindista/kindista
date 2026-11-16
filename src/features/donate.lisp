@@ -170,20 +170,20 @@
                                       (empty-string-p (donate-info-name*)))
                                    "error")
                     "*Name on card")
-            (:input :name "name" :type "text" :value (donate-info-name*)))
+            (:input :name "name" :type "text" :value (escape-attr (donate-info-name*))))
           (:li :class "full"
             (:label :for "address"
                     :class (when (and show-error
                                       (empty-string-p (donate-info-address*)))
                              "error")
                     "*Address")
-            (:input :name "address" :type "text" :value (donate-info-address*)))
+            (:input :name "address" :type "text" :value (escape-attr (donate-info-address*))))
           (:li :class "half"
             (:label :for "city" "*City" 
                     :class (when (and show-error
                                       (empty-string-p (donate-info-city*)))
                              "error"))
-            (:input :name "city" :type "text" :value (donate-info-city*)))
+            (:input :name "city" :type "text" :value (escape-attr (donate-info-city*))))
           (:li :class "quarter"
             (:label :for "state"
                     :class (when (and show-error
@@ -197,21 +197,21 @@
                                       (empty-string-p (donate-info-zip*)))
                              "error")
                     "*Zip")
-            (:input :name "zip" :type "text" :value (donate-info-zip*)))
+            (:input :name "zip" :type "text" :value (escape-attr (donate-info-zip*))))
           (:li :class "half"
             (:label :for "email"
                     :class (when (and show-error
                                       (empty-string-p (donate-info-email*)))
                              "error")
                     "*Email")
-            (:input :name "email" :type "text" :value (donate-info-email*)))
+            (:input :name "email" :type "text" :value (escape-attr (donate-info-email*))))
           (:li :class "half"
             (:label :for "phone"
                     :class (when (and show-error
                                       (empty-string-p (donate-info-phone*)))
                              "error")
                     "*Phone")
-            (:input :name "phone" :type "text" :value (donate-info-phone*))))
+            (:input :name "phone" :type "text" :value (escape-attr (donate-info-phone*)))))
         (:button :class "nav" :type "submit" "Next >")
 
         (:p "We do not store your credit card information, and we have a really good " (:a :href "/privacy" "privacy policy") ".")
@@ -325,7 +325,7 @@
       (:select :id "ccy"
         (let ((current-year (current-year)))
           (loop for i from current-year to (+ current-year 10)
-                do (htm (:option :value i (str i))))))) 
+                do (htm (:option :value (escape-attr i) (str i))))))) 
 
   (:p "We do not store your credit card information, and we have a really good " (:a :href "/privacy" "privacy policy") ".")
 ; (:p "For information on other ways to donate, " (:a :href "/donate/more" "click here") ".")
@@ -350,7 +350,7 @@
                                           (not (donate-info-amount*)))
                                  "error")
                         "*Donation amount")
-                (:input :name "amount" :type "text" :value (donate-info-amount*))))) 
+                (:input :name "amount" :type "text" :value (escape-attr (donate-info-amount*)))))) 
           (str (credit-card-details-form :show-error show-error))
           )
         (:button :id "ccnext" :class "nav" :type "submit" "Next >")

@@ -325,12 +325,12 @@
               (str (name-list (getf gratitude-data :subjects)))
               " fulfilled "
               (str (person-link (getf gratitude-data :author) :possessive t))
-              (:a :href on-url "request")
+              (:a :href (escape-attr on-url) "request")
               )))
         (:div
           (when on-title
             (htm
-              (:h3 (:a :href on-url (str on-title)))))
+              (:h3 (:a :href (escape-attr on-url) (str on-title)))))
           (when on-details
             (str (ellipsis on-details :length 81 :see-more on-url))))))))
 
@@ -373,13 +373,13 @@
                                            it
                                            :class "identity small profile-gratitude"))))
        (awhen post-as
-         (htm (:input :type "hidden" :name "identity-selection" :value it)))
+         (htm (:input :type "hidden" :name "identity-selection" :value (escape-attr it))))
        (awhen on-id
-         (htm (:input :type "hidden" :name "on-id" :value it)))
+         (htm (:input :type "hidden" :name "on-id" :value (escape-attr it))))
        (awhen transaction-id
-         (htm (:input :type "hidden" :name "transaction-id" :value it)))
+         (htm (:input :type "hidden" :name "transaction-id" :value (escape-attr it))))
        (:input :type "hidden" :name "subject" :value entity-id)
-       (:input :type "hidden" :name "next" :value next)
+       (:input :type "hidden" :name "next" :value (escape-attr next))
        (:textarea :cols "1000" :rows "4" :name "text" :autofocus autofocus-p)
        (when cancel-button
          (htm (:button :class "cancel" :type "submit" :name "cancel"
@@ -435,7 +435,7 @@
                      "Express gratitude")))
          (:div :class "item"
           (:form :method "post"
-                 :action (or existing-url "/gratitude/new")
+                 :action (escape-attr (or existing-url "/gratitude/new"))
                  :class "recipients"
             (str (csrf-html))
            (:fieldset
@@ -447,14 +447,14 @@
               (dolist (subject subjects)
                 (htm
                   (:li
-                    (:label :for subject (str (db subject :name)))
+                    (:label :for (escape-attr subject) (str (db subject :name)))
                     (unless (or single-recipient existing-url)
                       (htm
                         (:button :class "text large x-remove"
                                  :id subject
                                  :type "submit"
                                  :name "remove"
-                                 :value subject
+                                 :value (escape-attr subject)
                                  " ⨯ "))))))
               (unless (or single-recipient
                           existing-url
@@ -463,9 +463,9 @@
                   (:li :class "recipients" (:button :type "submit" :class "text" :name "add" :value "new" "+ Add a person or group")))))
 
              (when subjects
-               (htm (:input :type "hidden" :name "subject" :value (format nil "~{~A~^,~}" subjects))))
+               (htm (:input :type "hidden" :name "subject" :value (escape-attr (format nil "~{~A~^,~}" subjects)))))
              (when next
-               (htm (:input :type "hidden" :name "next" :value next))))
+               (htm (:input :type "hidden" :name "next" :value (escape-attr next)))))
 
            (unless existing-url
              (awhen (groups-with-user-as-admin *userid* t)
@@ -609,9 +609,9 @@
          (when groupid
            (htm (:input :type "hidden" :name "identity-selection" :value groupid)))
          (when subjects
-           (htm (:input :type "hidden" :name "subject" :value (format nil "~{~A~^,~}" subjects))))
+           (htm (:input :type "hidden" :name "subject" :value (escape-attr (format nil "~{~A~^,~}" subjects)))))
          (when next
-           (htm (:input :type "hidden" :name "next" :value next)))
+           (htm (:input :type "hidden" :name "next" :value (escape-attr next))))
 
          (when text
            (htm (:input :type "hidden" :name "text" :value (escape-for-html text)))))
@@ -633,7 +633,7 @@
               (:input :type "text"
                       :id "invitation-name"
                       :name "invitation-name"
-                      :value invitation-name)
+                      :value (escape-attr invitation-name))
               (:label :for "invitation-email"
                       :class (when (eq error-field :invitation-email)
                                "error")
@@ -641,7 +641,7 @@
               (:input :type "text"
                       :id "invitation-email"
                       :name "invitation-email"
-                      :value invitation-email)
+                      :value (escape-attr invitation-email))
               (:div :class "inline-block"
                (:button :type "submit"
                         :class "yes input-height"
@@ -663,8 +663,8 @@
               :action "/gratitude/new"
               :class "recipients"
          (str (csrf-html))
-         (:input :type "hidden" :name "invitation-name" :value name)
-         (:input :type "hidden" :name "invitation-email" :value email)
+         (:input :type "hidden" :name "invitation-name" :value (escape-attr name))
+         (:input :type "hidden" :name "invitation-email" :value (escape-attr email))
          (:input :type "hidden" :name "invitation-gratitude" :value "on")
          (:div :id "gratitude-recipient"
            (:span "About:")

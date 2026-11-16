@@ -107,7 +107,7 @@
 
             (:div :class "item reply"
               (:h4 "post a comment") 
-              (:form :method "post" :action (script-name*)
+              (:form :method "post" :action (escape-attr (script-name*))
                 (str (csrf-html))
                 (:table :class "post"
                   (:tr

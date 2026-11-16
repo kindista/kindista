@@ -367,7 +367,7 @@
       (str (message-filter filter))
       (:form :method "post" :action "/messages"
         (str (csrf-html))
-        (:input :type "hidden" :name "filter" :value filter)
+        (:input :type "hidden" :name "filter" :value (escape-attr filter))
         (:div :class "mail card menu"
           (if (string= filter "compost")
             (htm
@@ -419,11 +419,11 @@
                 (:div :class "item"
                  (when (> page 0)
                    (htm
-                     (:a :href (strcat "/messages?p=" (- page 1)) "< previous page")))
+                     (:a :href (escape-attr (strcat "/messages?p=" (- page 1))) "< previous page")))
                  "&nbsp;"
                  (when (cdr items)
                    (htm
-                     (:a :style "float: right;" :href (strcat "/messages?p=" (+ page 1)) "next page >"))))))))))))
+                     (:a :style "float: right;" :href (escape-attr (strcat "/messages?p=" (+ page 1))) "next page >"))))))))))))
 
 (defun group-message-indicator (message groups)
   (let ((my-groups (loop for person in (message-people message)
@@ -512,9 +512,9 @@
                             mailboxes)))
     (html
       (str (h3-timestamp (message-time message)))
-      (:a :href (url-compose (strcat "/gratitude/" id)
+      (:a :href (escape-attr (url-compose (strcat "/gratitude/" id)
                              "menu""messages"
-                             "read" "t")
+                             "read" "t"))
         (:p :class "people"
          (str (group-message-indicator message groups))
          (:span :class "dark-gray-text"
@@ -564,7 +564,7 @@
         group-indicator)
 
   (html
-    (:a :href url :class "message-link"
+    (:a :href (escape-attr url) :class "message-link"
       (str (h3-timestamp (message-time message)))
       (:p :class "message-people"
        (aif participants
@@ -683,7 +683,7 @@
       (htm
         (:div
           (:a :class "blue gratitude"
-              :href (url-compose transaction-url "post-gratitude" "t")
+              :href (escape-attr (url-compose transaction-url "post-gratitude" "t"))
             (str (icon "heart-person"))
             "Express Gratitude"))))))
 

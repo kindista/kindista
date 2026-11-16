@@ -852,13 +852,13 @@
 (defun simple-inventory-entry-html (preposition type &key groupid)
   (html
     (:div :class "item simple-inventory-entry"
-      (:form :method "post" :action (s+ "/" type "s/new")
+      (:form :method "post" :action (escape-attr (s+ "/" type "s/new"))
         (str (csrf-html))
         (:input :type "hidden"
                 :name "next"
-                :value (script-name*))
+                :value (escape-attr (script-name*)))
         (awhen groupid
-          (htm (:input :type "hidden" :name "groupid" :value it)))
+          (htm (:input :type "hidden" :name "groupid" :value (escape-attr it))))
 
         (:label :for "title" :class "title"
           "Post " (str preposition) " " (str type) " ")
@@ -897,15 +897,15 @@
        (:h2 (str page-title) )
        (:form :class "post-next"
               :method "post"
-              :action action
+              :action (escape-attr action)
          (str (csrf-html))
          (awhen next
-           (htm (:input :type "hidden" :name "next" :value it)))
+           (htm (:input :type "hidden" :name "next" :value (escape-attr it))))
          (awhen groupid
-           (htm (:input :type "hidden" :name "groupid" :value it)))
+           (htm (:input :type "hidden" :name "groupid" :value (escape-attr it))))
          (:input :type "hidden"
                  :name "prior-identity"
-                 :value (or identity-selection groupid *userid*))
+                 :value (escape-attr (or identity-selection groupid *userid*)))
 
 
          (:div :class "help-text"
@@ -993,19 +993,19 @@
                  (:div :class "category"
                    (:input :type "checkbox"
                     :name "tag"
-                    :value tag
-                    :id tag
+                    :value (escape-attr tag)
+                    :id (escape-attr tag)
                     :checked (when (member tag suggested :test #'string=)
                                (setf suggested (remove tag suggested :test #'string=))
                                ""))
-                  (:label :for tag (str tag))
+                  (:label :for (escape-attr tag) (str tag))
                 )))))
          (:label :for "tags" "Additional keywords (optional)")
          (:p :class "small"
           "Please note: adding irrelevant keywords is considered spam.")
          (:input :type "text" :id "tags" :name "tags" :size 40
                  :placeholder "e.g. produce, bicycle, tai-chi"
-                 :value (format nil "~{~a~^,~^ ~}" suggested))
+                 :value (escape-attr (format nil "~{~a~^,~^ ~}" suggested)))
 
          (:label :for "expiration-selection"
                  :class (when (string= (get-parameter-string "focus")
@@ -1154,7 +1154,7 @@
         (when *user*
           (str
             (menu-horiz
-              (html (:a :href (s+ "/people/" (username-or-id) "/" type "s") (str (s+ "show my " type "s")))))))
+              (html (:a :href (escape-attr (s+ "/people/" (username-or-id) "/" type "s")) (str (s+ "show my " type "s")))))))
 
         (unless (or (not *user*)
                     (eq (getf *user* :active) nil)
@@ -1173,7 +1173,7 @@
                                                  "showing results within ")))
           (when (or base q)
             (htm
-              (:p (:a :href base-url (str (s+"show all " type "s")))))))
+              (:p (:a :href (escape-attr base-url) (str (s+"show all " type "s")))))))
 
         (iter (for i from 0 to (+ start 20))
               (cond
@@ -1198,20 +1198,20 @@
                     (:div :class "item"
                      (when (> page 0)
                        (htm
-                         (:a :href (url-compose base-url
+                         (:a :href (escape-attr (url-compose base-url
                                                 "p" (- page 1)
                                                 "kw" base
-                                                "q" q)
+                                                "q" q))
                           "< previous page"
                           )))
                      "&nbsp;"
                      (when (cdr items)
                        (htm
                          (:a :style "float: right;"
-                             :href (url-compose base-url
+                             :href (escape-attr (url-compose base-url
                                                 "p" (+ page 1)
                                                 "q" q
-                                                "kw" base)
+                                                "kw" base))
                              "next page >"))))))))))))
 
 (defun browse-inventory-tags (type &key q base tags)
@@ -1224,9 +1224,9 @@
             (dolist (tag base)
               (htm
                 (:li
-                  (:a :href (url-compose base-url "kw" tag "q" q) (str tag))
+                  (:a :href (escape-attr (url-compose base-url "kw" tag "q" q)) (str tag))
                   " "
-                  (:a :href (url-compose base-url "kw" (remove tag base :test #'string=) "q" q)
+                  (:a :href (escape-attr (url-compose base-url "kw" (remove tag base :test #'string=) "q" q))
                       "[x]")
                   ))))))
       (:h3 "filter by category")
@@ -1234,36 +1234,36 @@
         (if (string= (first tag) "etc")
           (htm
             (:div :class "category"
-             (:h3 (:a :href (s+ base-url "/all")
+             (:h3 (:a :href (escape-attr (s+ base-url "/all"))
                       (str (s+ "etc (" (write-to-string (second tag)) ")"))))
              (iter (for subtag in (third tag))
                    (for i downfrom (length (third tag)))
                    (htm
-                     (:a :href (if (string= (first subtag) "more")
+                     (:a :href (escape-attr (if (string= (first subtag) "more")
                                  (s+ base-url "/all")
-                                 (url-compose "" "kw" (format nil "~{~a+~}~a" base (first subtag)) "q" q) )
+                                 (url-compose "" "kw" (format nil "~{~a+~}~a" base (first subtag)) "q" q) ))
                          (str (s+ (car subtag) " (" (write-to-string (cdr subtag)) ")")))
                      (unless (= i 1)
                        (str ", "))))))
           (htm
             (:div :class "category"
-             (:h3 (:a :href (url-compose "" "kw" (format nil "~{~a+~}~a" base (first tag)) "q" q)
+             (:h3 (:a :href (escape-attr (url-compose "" "kw" (format nil "~{~a+~}~a" base (first tag)) "q" q))
                       (str (s+ (first tag) " (" (write-to-string (second tag)) ")"))))
              (iter (for subtag in (third tag))
                    (for i downfrom (length (third tag)))
                    (htm
-                     (:a :href (url-compose "" "kw"
+                     (:a :href (escape-attr (url-compose "" "kw"
                                             (if (string= (first subtag) "more")
                                               (format nil "~{~a+~}~a" base (first tag))
                                               (format nil "~{~a+~}~a+~a" base (first tag) (first subtag)))
-                                            "q" q)
+                                            "q" q))
                          (str (s+ (car subtag) " (" (write-to-string (cdr subtag)) ")")))
                      (unless (= i 1)
                        (str ", "))))))))
       (unless base
         (htm
           (:div :class "category"
-           (:h3 (:a :href (s+ base-url "/all") "show all keywords"))))))))
+           (:h3 (:a :href (escape-attr (s+ base-url "/all")) "show all keywords"))))))))
 
 (defun browse-all-inventory-tags (preposition type &key base tags)
   (html
@@ -1275,29 +1275,29 @@
         (:h2 "browse by keyword")
         (when base
           (htm
-            (:p (:a :href base-url (str (s+ "show all " type "s"))))
+            (:p (:a :href (escape-attr base-url) (str (s+ "show all " type "s"))))
             (:p (:strong "keywords selected: "))
             (:ul :class "keywords"
               (dolist (tag base)
                 (htm
                   (:li
-                    (:a :href (format nil (s+ base-url "?kw=~{~a~^+~}") (remove tag base :test #'string=))
+                    (:a :href (escape-attr (format nil (s+ base-url "?kw=~{~a~^+~}") (remove tag base :test #'string=)))
                         "[x]")
                     " "
-                    (:a :href (format nil (s+ base-url "?kw=~a") tag) (str tag))
+                    (:a :href (escape-attr (format nil (s+ base-url "?kw=~a") tag)) (str tag))
                     ))))))
         (dolist (tag tags)
           (htm
             (:div :class "category"
-             (:h3 (:a :href (format nil (s+ base-url "?kw=~{~a+~}~a") base (first tag))
+             (:h3 (:a :href (escape-attr (format nil (s+ base-url "?kw=~{~a+~}~a") base (first tag)))
                       (str (s+ (first tag) " (" (write-to-string (second tag)) ")"))))
              (iter (for subtag in (third tag))
                    (for i downfrom (length (third tag)))
                    (if (string= (car subtag) "more")
                      (htm
-                       (:a :href (format nil (s+ base-url "?kw=~{~a+~}~a") base (first tag)) (str (strcat "more (" (second tag) ")"))))
+                       (:a :href (escape-attr (format nil (s+ base-url "?kw=~{~a+~}~a") base (first tag))) (str (strcat "more (" (second tag) ")"))))
                      (htm
-                     (:a :href (format nil (s+ base-url "?kw=~{~a+~}~a+~a") base (first tag) (first subtag))
+                     (:a :href (escape-attr (format nil (s+ base-url "?kw=~{~a+~}~a+~a") base (first tag) (first subtag)))
                          (str (s+ (car subtag) " (" (write-to-string (cdr subtag)) ")")))
                      (unless (= i 1)
                        (str ", ")))))))))))))
@@ -1331,16 +1331,16 @@
         (:blockquote
           (:p
             (awhen (getf data :title)
-              (htm (:strong (:a :href url (str (html-text it))))
+              (htm (:strong (:a :href (escape-attr url) (str (html-text it))))
                    (:br)))
             (awhen (getf data :details)
               (str (html-text it)))))
         (:div :class "reply item"
-          (:form :method "post" :action url
+          (:form :method "post" :action (escape-attr url)
             (str (csrf-html))
-            (:input :type "hidden" :name "next" :value next)
-            (:input :type "hidden" :name "match" :value match)
-            (:input :type "hidden" :name "action-type" :value action-type)
+            (:input :type "hidden" :name "next" :value (escape-attr next))
+            (:input :type "hidden" :name "match" :value (escape-attr match))
+            (:input :type "hidden" :name "action-type" :value (escape-attr action-type))
             (awhen (groups-with-user-as-admin)
               (htm
                 (:label :for "identity-selection"

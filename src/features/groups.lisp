@@ -554,7 +554,7 @@
                          :alias (cdr result)
                          :button (html (:button :class "submit yes"
                                                 :name "invite-member"
-                                                :value (car result)
+                                                :value (escape-attr (car result))
                                                 :type "submit"
                                                 "Invite")))))))
               (htm
@@ -589,7 +589,7 @@
                     (:div :class "avatar"
                       (str
                         (v-align-middle
-                          (:a :href link
+                          (:a :href (escape-attr link)
                             (:img :src (get-avatar-thumbnail personid 70 70))))))
                     (:div :class "member-approval"
                       (str
@@ -600,7 +600,7 @@
                             (str (csrf-html))
                              (:input :type "hidden"
                                      :name "membership-request-id"
-                                     :value (cdr request))
+                                     :value (escape-attr (cdr request)))
                              (:button :class "yes small"
                                       :type "submit"
                                       :name "approve-group-membership-request"
@@ -646,7 +646,7 @@
   (html
     (:form :method "get"
            :class "group-activity-selection small"
-           :action (strcat "/groups/" groupid "/" tab)
+           :action (escape-attr (strcat "/groups/" groupid "/" tab))
       (:strong "Display "
                (str (cond
                      ((or (string= tab "activity")
@@ -1024,18 +1024,18 @@
         (:form :method "post" :action "/groups/new"
           (str (csrf-html))
             (:input :type "hidden" :name "name" :value (escape-for-html name))
-            (:input :type "hidden" :name "lat" :value lat)
-            (:input :type "hidden" :name "long" :value long)
+            (:input :type "hidden" :name "lat" :value (escape-attr lat))
+            (:input :type "hidden" :name "long" :value (escape-attr long))
             (:input :type "hidden" :name "location" :value (escape-for-html address))
             (:input :type "hidden" :name "city" :value (escape-for-html city))
-            (:input :type "hidden" :name "state" :value state)
+            (:input :type "hidden" :name "state" :value (escape-attr state))
             (:input :type "hidden" :name "country" :value (escape-for-html country))
             (:input :type "hidden" :name "street" :value
              (awhen street (escape-for-html it)))
-            (:input :type "hidden" :name "zip" :value zip)
-            (:input :type "hidden" :name "membership-method" :value membership-method)
+            (:input :type "hidden" :name "zip" :value (escape-attr zip))
+            (:input :type "hidden" :name "membership-method" :value (escape-attr membership-method))
             (awhen public-location
-              (htm (:input :type "hidden" :name "public-location" :value it)))
+              (htm (:input :type "hidden" :name "public-location" :value (escape-attr it))))
             (:button :class "cancel"
                      :type "submit"
                      :name "cancel"

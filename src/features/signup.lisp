@@ -67,13 +67,13 @@
       (:form :method "POST" :action "/signup" :id "signup-form"
         (str (csrf-html))
        (:label :for "name" "Full Name")
-       (:input :type "text" :id "name" :name "name" :value name)
+       (:input :type "text" :id "name" :name "name" :value (escape-attr name))
        (:br)
        (:label :for "email" "Email")
-       (:input :type "text" :id "email" :name "email" :value email)
+       (:input :type "text" :id "email" :name "email" :value (escape-attr email))
        (:br)
        (:label :for "email-2" "Confirm Email")
-       (:input :type "text" :id "email-2" :name "email-2" :value email2)
+       (:input :type "text" :id "email-2" :name "email-2" :value (escape-attr email2))
        (:br)
        (:div
          (str (signup-identity-selection)))
@@ -97,12 +97,12 @@
       (:p "You will be able to change it or add additional email addresses on the Settings page after you sign up.")
       (:form :method "POST" :action "/signup" :id "signup-form"
         (str (csrf-html))
-       (:input :type "hidden" :name "token" :value token)
-       (:input :type "hidden" :name "email" :value email)
+       (:input :type "hidden" :name "token" :value (escape-attr token))
+       (:input :type "hidden" :name "email" :value (escape-attr email))
        (unless (eq host +kindista-id+)
          (htm (:h2 "Create an account")))
        (:label :for "name" "Full Name")
-       (:input :type "text" :id "name" :name "name" :value name)
+       (:input :type "text" :id "name" :name "name" :value (escape-attr name))
        (:br)
        (:label :for "password" "Password")
        (:input :type "password" :id "password" :name "password" :value "")
@@ -170,7 +170,7 @@
              (:form :method "post" :action "/signup"
                (str (csrf-html))
               (:input :type "hidden" :name "invite-id" :value invite-id)
-              (:input :type "hidden" :name "email" :value email)
+              (:input :type "hidden" :name "email" :value (escape-attr email))
               (:button :type "submit"
                :name "resend-confirmation"
                :class "yes"
@@ -292,7 +292,7 @@
                 (html "There is already a Kindista account for the email address: "
                       (str (escape-text email))
                       ". If this is your email address and you forgot your password, you can "
-                      (:a :href (s+ +base-url+ "reset") "reset it")
+                      (:a :href (escape-attr (s+ +base-url+ "reset")) "reset it")
                       ". If you know your password, you can sign in below.")
                 :error t
                 :html t)

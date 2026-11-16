@@ -83,7 +83,7 @@
 
 
         (:form :method "get"
-               :action (s+ "/" type "/nearby")
+               :action (escape-attr (s+ "/" type "/nearby"))
                :id "nearby-profiles"
                (:div :class "selector"
                  (:label :for "sort-selection" "sort")
@@ -181,20 +181,20 @@
       (:div :class "bio-section"
         (:h2 (str title)
              (when (and editable (not editing))
-               (htm (:a :href (strcat *base-url* "/about?edit=" section-name)
+               (htm (:a :href (escape-attr (strcat *base-url* "/about?edit=" section-name))
                         (:img :class "icon" :src "/media/icons/pencil.png")))))
         (cond
           (editing
             (htm
               (:form :method "post" :action "/settings"
                 (str (csrf-html))
-                (:input :type "hidden" :name "next" :value (strcat *base-url* "/about"))
+                (:input :type "hidden" :name "next" :value (escape-attr (strcat *base-url* "/about")))
                 (awhen groupid
-                  (htm (:input :type "hidden" :name "groupid" :value it)))
+                  (htm (:input :type "hidden" :name "groupid" :value (escape-attr it))))
                 (:textarea :name (strcat "bio-" section-name)
                            (awhen content (str (escape-for-html it))))
                 (:button :class "yes" :type "submit" :name "save" "Save")
-                (:a :class "cancel red" :href *base-url* "Cancel"))))
+                (:a :class "cancel red" :href (escape-attr *base-url*) "Cancel"))))
           ((not content)
             (htm
               (:p :class "empty" "I'm empty... fill me out!")))
@@ -368,7 +368,7 @@
              "Your request to join this group is awaiting approval by the group's admin(s).")))
       (:div :id "profile-top"
         (when adminp
-          (htm (:a :href (url-compose "/settings/public" "groupid" id)
+          (htm (:a :href (escape-attr (url-compose "/settings/public" "groupid" id))
                    :class "small blue float-right"
                    (:img :src "/media/icons/settings.png" :class "small")
                    "group settings")))
@@ -415,13 +415,13 @@
                 (htm
                   (:form :method "post" :action "/conversations/new"
                     (str (csrf-html))
-                    (:input :type "hidden" :name "next" :value (script-name*))
+                    (:input :type "hidden" :name "next" :value (escape-attr (script-name*)))
                     (:button :class "yes small" :type "submit" :name "add" :value id "Send a message"))))
 
               (:form :method "GET"
-                     :action (case entity-type
+                     :action (escape-attr (case entity-type
                                (:person (strcat "/people/" (username-or-id id) "/reputation"))
-                               (:group (strcat "/groups/" (username-or-id id) "/reputation")))
+                               (:group (strcat "/groups/" (username-or-id id) "/reputation"))))
                 (:button :class "yes small" :type "submit" "Express gratitude")) 
 
               (when (eql entity-type :group)
@@ -433,14 +433,14 @@
                   (memberp
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
                           (str (csrf-html))
-                          (:input :type "hidden" :name "next" :value *base-url*)
+                          (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
                           (:button :class "cancel small" :name "leave-group" :value id :type "submit"
                             (str "Leave group")))))
 
                   ((assoc *userid* (gethash id *group-membership-invitations-index*))
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
                           (str (csrf-html))
-                          (:input :type "hidden" :name "next" :value *base-url*)
+                          (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
                           (:button :class "yes small" :type "submit" :name "accept-group-membership-invitation" :value id
                           (str "Join group")))))
 
@@ -448,7 +448,7 @@
                         (not (eql (getf entity :membership-method) :invite-only)))
                    (htm (:form :method "POST" :action (strcat "/groups/" id "/members")
                           (str (csrf-html))
-                          (:input :type "hidden" :name "next" :value *base-url*)
+                          (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
                           (:button :class "yes small" :type "submit" :name "request-membership" :value id
                             (str "Join group")))))))
 
@@ -457,7 +457,7 @@
                   (:form :method "POST" :action "/contacts"
                     (str (csrf-html))
                     (:input :type "hidden" :name (if is-contact "remove" "add") :value id)
-                    (:input :type "hidden" :name "next" :value *base-url*)
+                    (:input :type "hidden" :name "next" :value (escape-attr *base-url*))
                   (:button :class (if is-contact "cancel small" "yes small") :type "submit" (str (if is-contact "Remove from contacts" "Add to contacts")))))))))))))
 
 (defun simple-profile-top (id)
@@ -468,8 +468,8 @@
                  (:group (s+ "/groups/" (username-or-id id))))))
     (html
       (:div :class "id-bar"
-        (:a :href link (:img :src (get-avatar-thumbnail id 70 70)))
-        (:a :href link (str (getf entity :name)))))))
+        (:a :href (escape-attr link) (:img :src (get-avatar-thumbnail id 70 70)))
+        (:a :href (escape-attr link) (str (getf entity :name)))))))
 
 (defun profile-tabs-html (id &key tab)
   (let* ((entity (db id))
@@ -488,32 +488,32 @@
         (when show-bio-tab
           (if (eql tab :about)
             (htm (:li :class "selected" "About"))
-            (htm (:li (:a :href (strcat *base-url* "/about") "About")))))
+            (htm (:li (:a :href (escape-attr (strcat *base-url* "/about")) "About")))))
 
         (if (eql tab :activity)
           (htm (:li :class "selected" "Activity"))
-          (htm (:li (:a :href (strcat *base-url* "/activity") "Activity"))))
+          (htm (:li (:a :href (escape-attr (strcat *base-url* "/activity")) "Activity"))))
         (if (eql tab :gratitude)
           (htm (:li :class "selected" "Reputation"))
-          (htm (:li (:a :href (strcat *base-url* "/reputation") "Reputation"))))
+          (htm (:li (:a :href (escape-attr (strcat *base-url* "/reputation")) "Reputation"))))
         (when (and *user* (eq active t))
           (if (eql tab :offer)
             (htm (:li :class "selected" "Offers"))
-            (htm (:li (:a :href (strcat *base-url* "/offers") "Offers"))))
+            (htm (:li (:a :href (escape-attr (strcat *base-url* "/offers")) "Offers"))))
           (if (eql tab :request)
             (htm (:li :class "selected" "Requests"))
-            (htm (:li (:a :href (strcat *base-url* "/requests") "Requests")))))
+            (htm (:li (:a :href (escape-attr (strcat *base-url* "/requests")) "Requests")))))
 
         (when (and *user* (eql (getf entity :type) :person)
                    (mutual-connections id))
           (if (eql tab :connections)
             (htm (:li :class "selected" "Mutual Connections"))
-            (htm (:li :class "no-rightbar" (:a :href (strcat *base-url* "/connections") "Mutual Connections")))))
+            (htm (:li :class "no-rightbar" (:a :href (escape-attr (strcat *base-url* "/connections")) "Mutual Connections")))))
 
         (when (and *user* (eql (getf entity :type) :group))
           (if (eql tab :members)
             (htm (:li :class "selected" "Group Members"))
-            (htm (:li :class "no-rightbar" (:a :href (strcat *base-url* "/members") "Group Members")))))))))
+            (htm (:li :class "no-rightbar" (:a :href (escape-attr (strcat *base-url* "/members")) "Group Members")))))))))
 
 (defun profile-activity-html (id &key type right)
   (let* ((entity (db id))
@@ -598,7 +598,7 @@
   (when (string= (get-parameter-string "filter") "inactive")
     (setf selected "inactive"))
   (html
-    (:form :method "get" :action url :id "inventory-filter"
+    (:form :method "get" :action (escape-attr url) :id "inventory-filter"
       (:label :for "filter" "Show ")
       (:select :name "filter"
                :id "filter"

@@ -397,11 +397,11 @@
                   (:div :class "item"
                    (when (> page 0)
                      (htm
-                       (:a :href (strcat url "?p=" (- page 1)) "< previous page")))
+                       (:a :href (escape-attr (strcat url "?p=" (- page 1))) "< previous page")))
                    "&nbsp;"
                    (when (cdr items)
                      (htm
-                       (:a :style "float: right;" :href (strcat url "?p=" (+ page 1)) "next page >")))))))))))
+                       (:a :style "float: right;" :href (escape-attr (strcat url "?p=" (+ page 1))) "next page >")))))))))))
 
 (defun populate-calendar (items)
   (let (event-list)
@@ -562,7 +562,7 @@
                                                    (equalp option
                                                            nth-week-in-month))
                                              "checked")
-                                  :value option)
+                                  :value (escape-attr option))
                             (str option) " "
                             (str local-day-of-week))))))))
 
@@ -612,13 +612,13 @@
         (:h2 (str (if existing-url "Edit your event details"
                                    "Create a new event")))
         (:form :method "post"
-               :action (or existing-url "/events/new")
+               :action (escape-attr (or existing-url "/events/new"))
           (str (csrf-html))
-         (:input :type "hidden" :name "next" :value (referer))
+         (:input :type "hidden" :name "next" :value (escape-attr (referer)))
          (when (and existing-url groups-selected)
            (dolist (group groups-selected)
-             (htm (:input :type "hidden" :name "groups-selected" :value group))))
-         (:input :type "hidden" :name "prior-identity" :value identity-selection)
+             (htm (:input :type "hidden" :name "groups-selected" :value (escape-attr group)))))
+         (:input :type "hidden" :name "prior-identity" :value (escape-attr identity-selection))
 
          (:fieldset :id "date-and-time"
            (:legend "When (date & time)")
@@ -628,24 +628,24 @@
                              :type "submit"
                              :name "edit-datetime"
                              "edit")
-                    (:input :type "hidden" :name "date" :value date)
-                    (:input :type "hidden" :name "time" :value time))
+                    (:input :type "hidden" :name "date" :value (escape-attr date))
+                    (:input :type "hidden" :name "time" :value (escape-attr time)))
 
                (htm
                  (:label :for "date" "Date")
                  (:input :type "text"
                          :id "date"
                          :name "date" :placeholder "mm/dd/yyyy"
-                         :value date)
+                         :value (escape-attr date))
                  (:label :for "time" "Time")
                  (:input :type "text"
                          :name "time"
                          :id "time"
                          :placeholder "Add a time? (ex. 2:30 PM)"
-                         :value time))))
+                         :value (escape-attr time)))))
 
          (if editing-schedule
-           (htm (:input :type :hidden :name "recurring" :value recurring))
+           (htm (:input :type :hidden :name "recurring" :value (escape-attr recurring)))
            (htm (:div (:input :type "checkbox"
                               :name "recurring"
                               :checked (when recurring "checked")
@@ -667,12 +667,12 @@
                                                                       local-day-of-week
                                                                       weeks-of-month)))
 
-                    (:input :type "hidden" :name "frequency" :value frequency)
-                    (:input :type "hidden" :name "interval" :value interval)
-                    (:input :type "hidden" :name "by-day-or-date" :value by-day-or-date)
-                    (:input :type "hidden" :name "days-of-week" :value days-of-week)
-                    (:input :type "hidden" :name "weeks-of-month" :value weeks-of-month)
-                    (:input :type "hidden" :name "end-date" :value end-date)
+                    (:input :type "hidden" :name "frequency" :value (escape-attr frequency))
+                    (:input :type "hidden" :name "interval" :value (escape-attr interval))
+                    (:input :type "hidden" :name "by-day-or-date" :value (escape-attr by-day-or-date))
+                    (:input :type "hidden" :name "days-of-week" :value (escape-attr days-of-week))
+                    (:input :type "hidden" :name "weeks-of-month" :value (escape-attr weeks-of-month))
+                    (:input :type "hidden" :name "end-date" :value (escape-attr end-date))
                     (:button :class "green simple-link"
                              :type "submit"
                              :name "recurring"
@@ -719,7 +719,7 @@
                                                              (equalp local-day-of-week
                                                                      day))
                                                      "checked")
-                                          :value (string-downcase day))
+                                          :value (escape-attr (string-downcase day)))
                                   (str (elt day 0))))))))
 
                     (when (and date monthly)
@@ -736,7 +736,7 @@
                               :id "end-date"
                               :name "end-date"
                               :placeholder "mm/dd/yyyy"
-                              :value end-date)))))))
+                              :value (escape-attr end-date))))))))
 
          (:div :class "long"
            (:label :for "title" "Event title")
@@ -787,7 +787,7 @@
                    :id "location"
                    :name "location"
                    :placeholder "Street address for the event"
-                   :value location))
+                   :value (escape-attr location)))
 
          (:p (:em "Please note: the address you enter for your event will be visible to anyone using Kindista."))
 

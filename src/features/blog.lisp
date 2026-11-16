@@ -117,7 +117,7 @@
      (:div :class "blog-title"
       (:strong (str (humanize-exact-time (getf data :created)
                                          :detailed t)))
-      (:h3 (:a :href url (str (getf data :title))))
+      (:h3 (:a :href (escape-attr url) (str (getf data :title))))
       (:strong
         "By: " (str (person-link (getf data :author)))))
      (str
@@ -134,7 +134,7 @@
                    contents))))))
 
      (when (and preview-paragraph-count see-more)
-       (htm (:p (:a :href url "...go to full article"))))
+       (htm (:p (:a :href (escape-attr url) "...go to full article"))))
 
      ;; when we make tags searchable, use (display-tags)
      (awhen (and (getf *user* :admin) (getf data :tags))

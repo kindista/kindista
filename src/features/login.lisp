@@ -40,15 +40,15 @@
                 (awhen (get-parameter "retry")
                   (htm (:p :class "error" "The email/username or password was incorrect.")
                        (unless (string= it "")
-                           (htm (:p (:a :href (s+ "/signup?email=" it)
+                           (htm (:p (:a :href (escape-attr (s+ "/signup?email=" it))
                                         "Would you like to create an account?"))))))
                 (when next
-                  (htm (:input :type "hidden" :name "next" :value next)))
+                  (htm (:input :type "hidden" :name "next" :value (escape-attr next))))
                 (:label "Username or email"
                   (:input :type "text"
                    :class "username"
                    :name "username"
-                   :value (get-parameter "retry")))
+                   :value (escape-attr (get-parameter "retry"))))
                 (:label "Password"
                   (:input :type "password"
                    :class "password"

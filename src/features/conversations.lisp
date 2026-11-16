@@ -60,19 +60,19 @@
               (dolist (person people)
                 (htm
                   (:li
-                    (:label :for person (str (escape-text (getf (db person) :name))))
+                    (:label :for (escape-attr person) (str (escape-text (getf (db person) :name))))
                     (unless single-recipient
                       (htm (:button :class "text large x-remove"
                                     :id person
                                     :type "submit"
                                     :name "remove"
-                                    :value person
+                                    :value (escape-attr person)
                                     " ⨯ "))))))
               (unless single-recipient
                 (htm (:li (:button :type "submit" :class "text" :name "add" :value "new" "+ Add someone"))))))
 
           (when people
-            (htm (:input :type "hidden" :name "people" :value (format nil "~{~A~^,~}" people))))
+            (htm (:input :type "hidden" :name "people" :value (escape-attr (format nil "~{~A~^,~}" people)))))
           (when next
               (htm (:input :type "hidden" :name "next" :value (escape-text next))))
           (:p (:label :for "subject" "Subject: ")
@@ -112,7 +112,7 @@
                (:h3 "Or, select one of your contacts:")
                (:menu :type "toolbar"
                  (dolist (contact (contacts-alphabetically *user*))
-                   (htm (:li (:button :class "text" :type "submit" :value (car contact) :name "add" (str (cadr contact)))))))))
+                   (htm (:li (:button :class "text" :type "submit" :value (escape-attr (car contact)) :name "add" (str (cadr contact)))))))))
            (progn
              (htm
                (:h3 "Search results")
@@ -122,7 +122,7 @@
          (:input :type "submit" :class "cancel" :value "Back")
 
          (when people
-           (htm (:input :type "hidden" :name "people" :value (format nil "~{~A~^,~}" people))))
+           (htm (:input :type "hidden" :name "people" :value (escape-attr (format nil "~{~A~^,~}" people)))))
          (when next
            (htm (:input :type "hidden" :name "next" :value (escape-text next))))
          (when subject
@@ -294,7 +294,7 @@
       (:div :class "item" :id "reply"
         (:h4 "post a reply")
 
-        (:form :method "post" :action (script-name*)
+        (:form :method "post" :action (escape-attr (script-name*))
           (str (csrf-html))
           (:textarea :cols "150" :rows "4" :name "text")
 

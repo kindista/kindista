@@ -480,11 +480,11 @@
               (if (equalp tab "matchmaker")
                 (htm (:li :class "selected" "Matchmaker"))
                 (htm
-                  (:li (:a :href matchmaker-url "Matchmaker"))))
+                  (:li (:a :href (escape-attr matchmaker-url) "Matchmaker"))))
               (if (equalp tab "matches")
                 (htm (:li :class "selected" "Matching Offers"))
                 (htm
-                  (:li (:a :href (url-compose base-url "selected" "matches")
+                  (:li (:a :href (escape-attr (url-compose base-url "selected" "matches"))
                           "Matching Offers")))))))
 
         (cond
@@ -507,14 +507,14 @@
               (htm
                 (:strong
                   "There are currently no matching offers for the "
-                  (:a :href matchmaker-url "search terms specified")
+                  (:a :href (escape-attr matchmaker-url) "search terms specified")
                   ". "
                   (str
                     (if (getf data :notify-matches)
                       "You will be notified by email whenever someone posts a new offer that matches your search terms."
                       "You have chosen not to be notified when someone posts a new offer that matches your search terms."))
                   " You can change your "
-                  (:a :href matchmaker-url "notification preferences")
+                  (:a :href (escape-attr matchmaker-url) "notification preferences")
                   " for this request at any time.")))))
 
          ((string= tab "matchmaker")
@@ -533,28 +533,28 @@
                    :action (strcat "/requests/" id "/matchmaker")
                    :class "matchmaker"
               (str (csrf-html))
-              (:input :type "hidden" :name "k" :value (get-parameter "k"))
-              (:input :type "hidden" :name "email" :value (get-parameter "email"))
+              (:input :type "hidden" :name "k" :value (escape-attr (get-parameter "k")))
+              (:input :type "hidden" :name "email" :value (escape-attr (get-parameter "email")))
 
               (:h3 "Show me offers related to the above request that...")
               (:label
                 "...contain " (:strong "ANY") " of these words:"
                 (:input :type "text"
                         :name "match-any-terms"
-                        :value (awhen any-terms
-                                 (separate-with-spaces it))))
+                        :value (escape-attr (awhen any-terms
+                                 (separate-with-spaces it)))))
               (:label
                 "...contain  " (:strong "ALL") " of these words:"
                 (:input :type "text"
                         :name "match-all-terms"
-                        :value (awhen all-terms
-                                 (separate-with-spaces it))))
+                        :value (escape-attr (awhen all-terms
+                                 (separate-with-spaces it)))))
               (:label
                 "...contain  " (:strong "NONE") " of these words:"
                 (:input :type "text"
                         :name "match-no-terms"
-                        :value (awhen without-terms
-                                 (separate-with-spaces it))))
+                        :value (escape-attr (awhen without-terms
+                                 (separate-with-spaces it)))))
               (:div
                 "...have any of these tags:"
                 (:br)
@@ -621,7 +621,7 @@
    (html
      (awhen (getf offer :title)
        (htm (:p :class "inventory-match-title"
-              (:a :href offer-url (str (highlight-stems-in-text stems it))))))
+              (:a :href (escape-attr offer-url) (str (highlight-stems-in-text stems it))))))
 
      (awhen (getf offer :details)
        (htm (:p :class "inventory-match-text"
@@ -656,7 +656,7 @@
        (if mine
          (htm
            (:p "...matches a "
-            (:a :href url "request")
+            (:a :href (escape-attr url) "request")
             " by "
             (str (person-link by))))
          (when (or offer-id featured)
@@ -681,7 +681,7 @@
       (:div :class "match-details"
         (awhen (getf request :title)
           (htm (:p :class "inventory-match-title"
-                (:strong (:a :href url (str (html-text it)))))))
+                (:strong (:a :href (escape-attr url) (str (html-text it)))))))
         ;(when (and (getf request :title) (getf request :details))
         ;  (htm (:br) (:br)))
         (awhen (getf request :details)
@@ -719,9 +719,9 @@
                   ") "))))
 
        (:div :class "actions"
-        (:form :method "post" :action url
+        (:form :method "post" :action (escape-attr url)
           (str (csrf-html))
-         (:input :type "hidden" :name "next" :value (request-uri*))
+         (:input :type "hidden" :name "next" :value (escape-attr (request-uri*)))
          (when reply-p
            (htm (:input :type "hidden" :name "match" :value offer-id))
            (htm (:input :type "submit" :name "reply" :value "Reply")))
@@ -732,7 +732,7 @@
 
         (when (or mine (getf *user* :matchmaker))
           (htm
-            (:a :href (url-compose url "selected" "matchmaker")
+            (:a :href (escape-attr (url-compose url "selected" "matchmaker"))
              " Edit matchmaker"))))))))
 
 (defun featured-offer-match-html
@@ -756,7 +756,7 @@
        (if mine
          (htm
            (:p "...matches an "
-            (:a :href url "offer")
+            (:a :href (escape-attr url) "offer")
             " by "
             (str (person-link by))))
          (htm
@@ -798,9 +798,9 @@
        (:div :class "actions"
         (str (activity-icons :hearts (length (getf offer :loved-by))
                              :url url))
-        (:form :method "post" :action url
+        (:form :method "post" :action (escape-attr url)
           (str (csrf-html))
-         (:input :type "hidden" :name "next" :value (request-uri*))
+         (:input :type "hidden" :name "next" :value (escape-attr (request-uri*)))
          (when reply
            (htm (:input :type "hidden" :name "match" :value request-id))
            (htm (:input :type "submit" :name "reply" :value "Reply")))
@@ -816,8 +816,8 @@
 (defun matching-item-count-html (item-id item-type count &key admin)
   (html
     (:div :class "reciprocity matches"
-     (:a :href (url-compose (strcat "/" item-type "s/" item-id)
-                            "selected" "matches")
+     (:a :href (escape-attr (url-compose (strcat "/" item-type "s/" item-id)
+                            "selected" "matches"))
       (:img :alt "sharing:" :src "/media/icons/share.png")
       (:strong
         (str (if admin
