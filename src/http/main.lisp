@@ -171,12 +171,32 @@
 (defvar *latitude* 0.0)
 (defvar *longitude* 0.0)
 
+(defun secure-random-bytes (count)
+  "COUNT bytes from the operating system's CSPRNG."
+  (let ((bytes (make-array count :element-type '(unsigned-byte 8))))
+    (with-open-file (in "/dev/urandom" :element-type '(unsigned-byte 8))
+      (unless (= (read-sequence bytes in) count)
+        (error "short read from /dev/urandom")))
+    bytes))
+
 (defun random-password (length)
+  "LENGTH random characters from [0-9a-z], drawn from /dev/urandom.  Used for
+   session cookies, CSRF secrets, password salts, reset codes, invitation
+   tokens, and unsubscribe keys, so it must not use CL:RANDOM (SBCL's default
+   *random-state* is the same after every restart)."
   (declare (type fixnum length))
-  (string-downcase
-    (with-output-to-string (stream)
-      (let ((*print-base* 36))
-        (loop repeat length do (princ (random 36) stream))))))
+  (let ((alphabet "0123456789abcdefghijklmnopqrstuvwxyz")
+        (result (make-string length))
+        (filled 0))
+    ;; rejection sampling: bytes >= 252 (7 * 36) are dropped so every
+    ;; character is equally likely
+    (loop while (< filled length)
+          do (loop for byte across (secure-random-bytes (* 2 (- length filled)))
+                   while (< filled length)
+                   when (< byte 252)
+                     do (setf (char result filled) (char alphabet (mod byte 36)))
+                        (incf filled)))
+    result))
 
 (defun crypt-password (password salt)
   (s+ salt ":"
