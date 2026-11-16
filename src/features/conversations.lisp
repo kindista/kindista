@@ -60,7 +60,7 @@
               (dolist (person people)
                 (htm
                   (:li
-                    (:label :for person (str (getf (db person) :name)))
+                    (:label :for person (str (escape-text (getf (db person) :name))))
                     (unless single-recipient
                       (htm (:button :class "text large x-remove"
                                     :id person
@@ -74,14 +74,15 @@
           (when people
             (htm (:input :type "hidden" :name "people" :value (format nil "~{~A~^,~}" people))))
           (when next
-              (htm (:input :type "hidden" :name "next" :value next)))
+              (htm (:input :type "hidden" :name "next" :value (escape-text next))))
           (:p (:label :for "subject" "Subject: ")
-           (:input :type "text" :id "subject" :name "subject" :value subject))
+           (:input :type "text" :id "subject" :name "subject"
+                   :value (awhen subject (escape-text it))))
           (:label :for "message" :class "message" "Message")
           (:textarea :rows "8"
                      :id "message"
                      :name "text"
-                     (str text))
+                     (awhen text (str (escape-text it))))
           (:p
             (:button :type "submit" :class "cancel" :name "cancel" "Cancel")
             (:button :class "yes" :type "submit"
@@ -123,9 +124,9 @@
          (when people
            (htm (:input :type "hidden" :name "people" :value (format nil "~{~A~^,~}" people))))
          (when next
-           (htm (:input :type "hidden" :name "next" :value next)))
+           (htm (:input :type "hidden" :name "next" :value (escape-text next))))
          (when subject
-           (htm (:input :type "hidden" :name "subject" :value subject)))
+           (htm (:input :type "hidden" :name "subject" :value (escape-text subject))))
          (when text
            (htm (:input :type "hidden" :name "text" :value (escape-for-html text))))
 
@@ -242,20 +243,20 @@
       (str (h3-timestamp (getf data :created)))
       (:p :id id
         (if transaction-p
-          (htm (:strong (str by-name)))
+          (htm (:strong (str (escape-text by-name))))
           (htm
             (:a :href (s+ "/people/" (username-or-id by))
-                (str by-name))))
+                (str (escape-text by-name)))))
         (when for
           (htm (:strong (str (if transaction-p
                                " (on behalf of "
                                " (from "))
-                        (str for-name) ") ")))
+                        (str (escape-text for-name)) ") ")))
         (when transaction-p
           (htm (:strong " responded:"))))
 
       (:p :class (when newp "new")
-        (str (regex-replace-all "\\n" text "<br>"))))))
+        (str (html-text text))))))
 
 (defun conversation-html
   (id
@@ -283,7 +284,7 @@
           (html
             (when (getf data :subject)
               (htm
-                (:h2 "Subject: " (str (getf data :subject)))))
+                (:h2 "Subject: " (str (escape-text (getf data :subject))))))
 
               (if with
                 (htm (:p "with " (str (name-list-all with))))
@@ -364,7 +365,7 @@
 
               (:p "You won't be able to re-join the conversation after leaving.")
 
-              (:p (:strong "Subject: ") (str (getf it :subject)))
+              (:p (:strong "Subject: ") (str (escape-text (getf it :subject))))
 
               (:form :method "post" :action (strcat "/conversations/" id)
                 (str (csrf-html))

@@ -184,7 +184,8 @@
                     "<p><strong>" password "</strong></p>"
                     "<p>You can change it on the settings page or by clicking "
                     "\"Forgot your password?\" when signing in.</p>")
-           :additional-class "auto-fb-password")))
+           :additional-class "auto-fb-password"
+           :html t)))
      (notice :home)
      (standard-home))
 

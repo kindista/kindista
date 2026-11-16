@@ -59,7 +59,8 @@
                 ;; an invitation
                 (= *userid* new-contact-id))
       (flash (html (str (person-link new-contact-id))
-                   " has been added to your contacts."))
+                   " has been added to your contacts.")
+             :html t)
       ))
 
   ;;is this really how we want to implement contact notifications?

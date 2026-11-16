@@ -547,9 +547,9 @@
     :comment-count comment-count
     :details-by-name (s+ (if (eql comment-by *userid*)
                            "↪ Me"
-                           (strcat (db comment-by :name)))
+                           (escape-text (strcat (db comment-by :name))))
                          " - ")
-    :details (getf comment-data :text)
+    :details (escape-text (getf comment-data :text))
     :participants participants
     :group-indicator (group-message-indicator message groups)))
 
@@ -618,7 +618,7 @@
                             "a deleted offer or request"
                             (s+ (if inventory-by-self-p
                                   "my "
-                                  (s+ (getf inventory-by :name) "'s "))
+                                  (s+ (escape-text (getf inventory-by :name)) "'s "))
                                 inventory-type-string
                                 " - "
                                 inventory-descriptor))))
@@ -662,14 +662,14 @@
         :details-by-name (if latest-thing-is-a-comment-p
                            (s+ (if (eql comment-by *userid*)
                                  "↪ Me"
-                                 (db comment-by :name))
+                                 (escape-text (db comment-by :name)))
                               " - ")
                            (when (eql (car (getf latest-transaction-action
                                                  :party))
                                       *userid*)
                              "↪ "))
         :details (if latest-thing-is-a-comment-p
-                        text
+                        (escape-text text)
                         (transaction-action-text
                           latest-transaction-action
                           transaction

@@ -476,6 +476,12 @@
             html-text)
           (when shorten-p t)))
 
+(defun escape-text (value)
+  "VALUE (usually user-entered text) escaped for HTML; NIL becomes \"\"."
+  (if value
+    (escape-for-html (princ-to-string value))
+    ""))
+
 (defun html-text (string)
   (if string
     (regex-replace-all "\\n" (escape-for-html string) "<br>")
@@ -615,7 +621,7 @@
                       "/people/"
                       "/groups/")
                     (username-or-id id))
-          (str (getf entity :name))
+          (str (escape-text (getf entity :name)))
           (when possessive (htm "'s "))))))
 
 (defun group-link (id)
@@ -634,7 +640,7 @@
          (others (when (> name-count count-displayed)
                    (strcat (- name-count count-displayed) " others"))))
     (flet ((format-function (id)
-             (if links (apply func (list id)) (db id :name))))
+             (if links (apply func (list id)) (escape-text (db id :name)))))
      (format nil
             *english-list*
             (aif others
@@ -685,7 +691,9 @@
                     "to this " item-type
                     " you must change your "
                     "<a href=\"/settings/communication\">"
-                    "communication settings</a>.</p>")  :error t))
+                    "communication settings</a>.</p>")
+                 :error t
+                 :html t))
         (self-opt-out
           (flash (s+ "<p>You have chosen not to be receive email"
                      " notifiactions when people send "
@@ -694,7 +702,9 @@
                      "to this " item-type
                      " you must change your "
                      "<a href=\"/settings/communication\">"
-                     "communication settings</a>.</p>") :error t))
+                     "communication settings</a>.</p>")
+                 :error t
+                 :html t))
         (other-opt-outs
           (flash (s+ "<p>"
                      (name-list-all other-opt-outs)
@@ -705,7 +715,8 @@
                      "Kindista. "
                      "If this is an urgent matter, please use other means to " 
                      "contact them.</p>")
-                 :error t))
+                 :error t
+                 :html t))
         (other-group-opt-outs
           (flash (s+ "<p>The admins for "
 
@@ -716,7 +727,8 @@
                      "Kindista. "
                      "If this is an urgent matter, please use other means to "
                      "contact them.</p>")
-                 :error t))))))
+                 :error t
+                 :html t))))))
 
 (defun pending-flash (action)
   (flash (s+ "Your account hasn't been fully activated yet. "

@@ -853,7 +853,8 @@
                (if (> (length id-list) 1)
                  " are"  " is")
                " not logged into Facebook through Kindista. You can tag them in this statement of gratitude after they authorize their Facebook account through Kindista.")
-           :error t)))
+           :error t
+           :html t)))
 
 (defun facebook-friends-permission-html
   (&key redirect-uri
@@ -890,7 +891,8 @@
     (flash (s+ (name-list it :links nil :maximum-links 10)
                " cannot be tagged. Either they have not linked their Facebook"
                " accounts with Kindista or they have not given permission"
-               " for Kindista to see if you are friends on Facebook.")))
+               " for Kindista to see if you are friends on Facebook.")
+           :html t))
   (standard-page
     page-title
     (html
@@ -962,7 +964,8 @@
     (setf response (decode-json-octets (first response)))
     (when (and (eql (caar response) :success)
                (eql (cdar response) t))
-      (flash (s+ (name-list-all tagged-friends) " have been tagged in your statement of gratitude on Facebook."))
+      (flash (s+ (name-list-all tagged-friends) " have been tagged in your statement of gratitude on Facebook.")
+             :html t)
       (amodify-db k-item-id :fb-tagged-friends (append tagged-friends it)))
     (facebook-debugging-log userid
                             nil

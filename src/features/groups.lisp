@@ -1153,33 +1153,37 @@
     (awhen approved-member-ids
       (flash (strcat "You have approved " (name-list-all it) "'s "
                      (pluralize it "request" :hidenum t)
-                     " to join " (getf group :name) ".")))
+                     " to join " (escape-text (getf group :name)) ".")
+             :html t))
 
     (awhen resent-member-ids
       (flash (strcat (name-list-all it) "'s "
                      (if (> (length it) 1)
                        "invitation has" "invitations have")
-                     " been resent." )))
+                     " been resent." )
+             :html t))
 
     (awhen new-invitation-member-ids
       (flash (strcat (if (> (length it) 1)
                        "Invitations have" "An Invitation has")
                      " been sent to "
                      (name-list-all it)
-                     ".")))
+                     ".")
+             :html t))
 
     (awhen already-group-members
       (flet ((id-details (data)
               (strcat* (person-link (car data))
                        (when (cdr data) ; when an email was included
-                         (s+ " (" (cdr data) ") ")))))
+                         (s+ " (" (escape-text (cdr data)) ") ")))))
         (flash (strcat (name-list it :func #'id-details
                                      :maximum-links 1000)
                        (if (> (length it) 1)
                          " are already members of "
                          " is already a member of ")
-                       (getf group :name) ".")
-               :error t)))
+                       (escape-text (getf group :name)) ".")
+               :error t
+               :html t)))
 
     (cond
      ((not new-invitation-emails)

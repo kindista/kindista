@@ -29,13 +29,16 @@
 
 (defvar *base-url* "/")
 
-(defun flash (message &key error additional-class)
+(defun flash (message &key error additional-class html)
+  "Queue MESSAGE for the next page.  MESSAGE is plain text and is escaped.
+   Pass :html t only for markup built from literals or already-escaped
+   values (e.g. person-link); escape any user text it includes."
   (with-locked-hash-table (*flashes*)
     (push
        (strcat* "<div class=\""
                  "flash " (when error "err ") additional-class
                  "\"><span>"
-                 message
+                 (if html message (escape-text message))
                  "</span></div>")
       (gethash *token* *flashes*))))
 
@@ -100,7 +103,8 @@
                "Add an email address on your "
                (:a :href "/settings/communication#email" "settings page")
                " so that you can be notified when people respond to your post.")
-         :error t)
+         :error t
+         :html t)
   (if (equal (fourth (split "/" (referer) :limit 4)) (subseq (script-name*) 1))
     (see-other "/home")
     (see-other (or (referer) "/home"))))
@@ -937,7 +941,7 @@
                                    (:div :class "profile-pic small"
                                      (:img :src (get-avatar-thumbnail *userid* 100 100 :filetype "png") :alt "")
                                      (str (add-profile-picture-prompt))))))
-                             (:td (:a :href link (str (getf *user* :name)))))
+                             (:td (:a :href link (str (escape-text (getf *user* :name))))))
                            (:tr
                              (:td
                                (:a :class (when (eq selected :settings) "selected") :href "/settings" "Settings")

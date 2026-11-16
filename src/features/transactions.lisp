@@ -922,8 +922,9 @@
                                "statement of gratitude"
                                "</a>"
                                " about "
-                               other-party-name
-                                " (below)."))))
+                               (escape-text other-party-name)
+                                " (below).")
+                       :html t)))
 
             (progn
               ; get most recent comment seen

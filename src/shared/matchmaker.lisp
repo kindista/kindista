@@ -67,8 +67,8 @@
                        (matchmaker-admin-p))
                    (s+ "You can only edit your own matchmaker notifications."))
 
-      (flet ((try-again (e)
-               (flash e :error t)
+      (flet ((try-again (e &key html)
+               (flash e :error t :html html)
                (get-request id
                             :notify-matches (or notify
                                                 (getf item :notify-matches))
@@ -86,7 +86,8 @@
            (see-other (referer)))
 
           ((not (and (getf user :lat) (getf user :long)))
-            (try-again "You need to enter your location on your <a href=\"/settings\">settings page</a> before you can create or edit matchmaker notifications."))
+            (try-again "You need to enter your location on your <a href=\"/settings\">settings page</a> before you can create or edit matchmaker notifications."
+                       :html t))
 
           ((post-parameter "edit-original")
            (enter-inventory-item-details
