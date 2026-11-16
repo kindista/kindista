@@ -1543,12 +1543,13 @@
           ((post-parameter "name")
            (cond
              ((if groupid
-                (scan +text-scanner+ it)
+                (validate-group-name it)
                 (validate-name it))
               (let ((aliases (remove-duplicates
                                (loop for (x . y) in (post-parameters*)
                                      when (and (string= x "aliases")
-                                               (not (string= y "")))
+                                               (not (string= y ""))
+                                               (safe-name-p y))
                                      collect y)
                                :test #'string=)))
                 (cond

@@ -23,6 +23,10 @@
 
 (defparameter +text-scanner+ (create-scanner "[a-zA-Z]+"))
 
+;; Characters that are never legitimate in a person or group name and are
+;; only useful for HTML/script injection (plus ASCII control characters).
+(defparameter +unsafe-name-scanner+ (create-scanner "[<>\\x00-\\x1f\\x7f]"))
+
 ;old-email-scanner "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$"))
 ;;http://www.regular-expressions.info/email.html
 (defparameter +email-scanner+ (create-scanner "^(?=[a-zA-Z0-9][a-zA-Z0-9@._%+-]{5,253}$)[a-zA-Z0-9._%+-]{1,64}@(?:(?=[a-zA-Z0-9-]{1,63}\\.)[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\\.){1,8}[a-zA-Z]{2,63}$"))
@@ -105,8 +109,18 @@
 (defun safe-sort (sequence predicate &key key)
   (sort (copy-list sequence) predicate :key key))
 
+(defun safe-name-p (string)
+  "True unless STRING contains < > or control characters."
+  (and (stringp string)
+       (not (scan +unsafe-name-scanner+ string))))
+
 (defun validate-name (string)
-  (scan +full-name-scanner+ string))
+  (and (scan +full-name-scanner+ string)
+       (safe-name-p string)))
+
+(defun validate-group-name (string)
+  (and (scan +text-scanner+ string)
+       (safe-name-p string)))
 
 (defun validate-email (string)
   (scan +email-scanner+ string))

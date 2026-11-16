@@ -805,7 +805,7 @@
 (defun post-groups-new ()
   (require-user (:require-active-user t :require-email t)
     (let ((location (post-parameter-string "location"))
-          (name (when (scan +text-scanner+ (post-parameter "name"))
+          (name (when (validate-group-name (post-parameter "name"))
                   (post-parameter "name")))
           (lat (post-parameter-float "lat"))
           (long (post-parameter-float "long"))
