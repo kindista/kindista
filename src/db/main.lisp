@@ -400,10 +400,11 @@
 
 
 (defun cleanup-old-tokens (&aux (now (get-universal-time))
-                                (anon-cutoff (- now +day-in-seconds+))
-                                (user-cutoff (- now (* 90 +day-in-seconds+)))
+                                (anon-cutoff (- now +anonymous-token-lifetime+))
+                                (user-cutoff (- now +user-token-lifetime+))
                                 (removed 0))
-  "Remove anonymous tokens older than 24 hours and user tokens older than 90 days"
+  "Remove anonymous tokens idle longer than +anonymous-token-lifetime+ (1 day)
+   and user tokens idle longer than +user-token-lifetime+ (90 days)."
   (with-locked-hash-table (*tokens*)
     (iter (for (key value) in-hashtable *tokens*)
           (let* ((userid (token-userid value))

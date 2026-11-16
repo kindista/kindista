@@ -78,6 +78,9 @@
 
 (defun register-login (userid &key next fb-token fb-expires fb-scope &aux (user (db userid)))
   (setf (token-userid *token*) userid)
+  ;; new cookie value for the signed-in session; also adds it to
+  ;; *user-tokens-index*
+  (rotate-token-cookie)
   (when (and fb-token
              fb-expires
              (or (not (string= (getf user :fb-token)
@@ -108,9 +111,6 @@
                  " has been published on Facebook"))
       (asetf (token-session-data *token*)
              (remove-from-plist it :publish-to-fb))))
-  (with-locked-hash-table (*user-tokens-index*)
-    (asetf (gethash userid *user-tokens-index*)
-           (push (cons (cookie-in "token") *token*) it)))
   (notice :login)
   (see-other (if (not (db userid :active))
                "/settings#reactivate"

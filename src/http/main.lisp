@@ -202,8 +202,11 @@
 ;; tokens
 
 (defmacro with-token (&body body)
-;;If the token was created less then 30 days ago, get the token, otherwise remove the token and start a new one.
-;;But what happens to the cookie?
+;; Bind *token* to the session named by the "token" cookie.  check-token-cookie
+;; accepts it if it has been used within its lifetime (+user-token-lifetime+
+;; when signed in, +anonymous-token-lifetime+ otherwise) and re-sends the
+;; cookie with a fresh Expires; otherwise start-token makes a new anonymous
+;; session and cookie.
   `(let ((*token* (or *token* (check-token-cookie) (start-token))))
      ,@body))
 
@@ -256,6 +259,33 @@
                  referer
                  "/home"))))
 
+;; Session cookie.  Every Set-Cookie for "token" goes through
+;; set-token-cookie so the flags stay identical when we set, refresh,
+;; and clear it (browsers only delete a cookie whose attributes match).
+;; Secure follows *productionp* so local HTTP development still works.
+
+(defun token-lifetime (token)
+  (if (token-userid token)
+    +user-token-lifetime+
+    +anonymous-token-lifetime+))
+
+(defun set-token-cookie (value &key (expires (+ (get-universal-time)
+                                                 +anonymous-token-lifetime+))
+                                    (path "/"))
+  (set-cookie "token" :value value
+                      :http-only t
+                      :path path
+                      :expires expires
+                      :secure *productionp*
+                      :same-site "Lax"))
+
+(defun set-token-cookie-for (cookie-value token)
+  (set-token-cookie cookie-value
+                    :expires (+ (get-universal-time) (token-lifetime token))))
+
+(defun clear-token-cookie (&key (path "/"))
+  (set-token-cookie "" :expires 0 :path path))
+
 (defun start-token (&aux (now (get-universal-time)))
   (with-locked-hash-table (*tokens*)
     (do (cookie-value)
@@ -264,30 +294,32 @@
         (setf (gethash cookie-value *tokens*)
               (make-token :created now
                           :last-seen now))
-        (set-cookie "token" :value cookie-value
-                            :http-only t
-                            :path "/"
-                            :expires (+ now (* 12 +week-in-seconds+))
-                            :secure nil))))))
+        (set-token-cookie cookie-value :expires (+ now +anonymous-token-lifetime+)))))))
 
 (defun check-token (cookie-value &aux (now (get-universal-time)))
   (let ((token (gethash cookie-value *tokens*)))
     (if (and token (< now
                       (+ (or (token-last-seen token)
                              (token-created token))
-                         (* 26 +week-in-seconds+))))
+                         (token-lifetime token))))
       (progn
         (setf (token-last-seen token) now)
         token)
       (progn (remhash cookie-value *tokens*) nil))))
 
 (defun check-token-cookie ()
-  (first (remove nil
-                 (mapcar #'check-token
-                         (mapcar #'cdr
-                                 (remove "token" (cookies-in*)
-                                          :key #'car
-                                          :test #'string-not-equal))))))
+  (let ((valid (remove nil
+                       (mapcar (lambda (cookie-value)
+                                 (awhen (check-token cookie-value)
+                                   (cons cookie-value it)))
+                               (mapcar #'cdr
+                                       (remove "token" (cookies-in*)
+                                               :key #'car
+                                               :test #'string-not-equal))))))
+    (awhen (first valid)
+      ;; sliding expiration: active sessions keep their cookie alive
+      (set-token-cookie-for (car it) (cdr it))
+      (cdr it))))
 
 (defun delete-token-cookie
   (&key (userid *userid*)
@@ -301,11 +333,7 @@
                (remove token it :key #'cdr)))
       (remhash cookie *tokens*))
     (when (eql *token* token)
-      (set-cookie "token" :value ""
-                          :http-only t
-                          :expires 0
-                          :path "/"
-                          :secure nil))))
+      (clear-token-cookie))))
 
 (defun delete-all-but-current-token-cookie
   (&optional (userid *userid*)
@@ -316,11 +344,39 @@
                            :cookie (car pair)
                            :token (cdr pair)))))
 
+(defun rotate-token-cookie (&optional (token *token*))
+  "Move TOKEN to a new random cookie value and send that cookie, keeping
+   the session (userid, session-data, CSRF secret) intact.  Call this right
+   after a session becomes signed in so a cookie value an attacker knew
+   beforehand can't be used as the signed-in session.  Returns the new
+   cookie value."
+  (let ((old-values (remove nil
+                            (cons (awhen (cookie-out "token") (cookie-value it))
+                                  (mapcar #'cdr
+                                          (remove "token" (cookies-in*)
+                                                  :key #'car
+                                                  :test #'string-not-equal)))))
+        (userid (token-userid token))
+        (new-value nil))
+    (with-locked-hash-table (*tokens*)
+      (dolist (old old-values)
+        (when (eq (gethash old *tokens*) token)
+          (remhash old *tokens*)))
+      (do ()
+        ((not (gethash (setf new-value (random-password 30)) *tokens*))))
+      (setf (gethash new-value *tokens*) token))
+    (when userid
+      (with-locked-hash-table (*user-tokens-index*)
+        (asetf (gethash userid *user-tokens-index*)
+               (cons (cons new-value token)
+                     (remove token it :key #'cdr)))))
+    (set-token-cookie-for new-value token)
+    new-value))
+
 (defun reset-token-cookie ()
-  (awhen (cookie-in "token")
-    (awhen (gethash it *tokens*)
-      (remhash it *tokens*))
-    (start-token)))
+  "Throw away the current session and start a new anonymous one."
+  (delete-token-cookie)
+  (setf *token* (start-token)))
 
 (defun too-many-cookies-p ()
   (let ((cookies (cookies-in*)))
@@ -483,7 +539,7 @@
                       (leave (with-user
                                (when (and (eq method :get) (too-many-cookies-p))
                                  ;; earlier code erroneously set multiple tokens that might need to be cleared
-                                 (set-cookie "token" :value "" :expires 0 :path (script-name*)) )
+                                 (clear-token-cookie :path (script-name*)))
                                (when *userid*
                                  (send-metric (acceptor-metric-system acceptor) :active *userid*))
                                (schedule-timer

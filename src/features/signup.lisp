@@ -431,6 +431,7 @@
                                        (+ (get-universal-time) it))
                          :password (post-parameter-string "password"))))
   (setf (token-userid *token*) new-id)
+  (rotate-token-cookie)
   (when fb-id
     (modify-db new-id :avatar (save-facebook-profile-picture-to-avatar new-id)))
 

@@ -99,6 +99,7 @@
           (modify-db userid :pass (new-password (post-parameter "new-password-1"))
                             :password-reset-token nil)
           (setf (token-userid *token*) userid)
+          (rotate-token-cookie)
           (notice :login :reset t)
           (flash "You have successfully changed your password.")
           (see-other "/home"))))

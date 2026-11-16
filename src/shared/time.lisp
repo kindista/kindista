@@ -20,6 +20,10 @@
 (define-constant +year-in-seconds+ 31557600)
 (define-constant +week-in-seconds+ 604800)
 (define-constant +day-in-seconds+ 86400)
+;; How long a session cookie lasts without activity.  Shared by the cookie
+;; Expires (src/http/main.lisp), check-token, and cleanup-old-tokens.
+(define-constant +anonymous-token-lifetime+ +day-in-seconds+)
+(define-constant +user-token-lifetime+ (* 90 +day-in-seconds+))
 (define-constant +day-names+
              '("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday") :test #'equal)
 (define-constant +month-names+
