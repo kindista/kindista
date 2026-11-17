@@ -251,7 +251,7 @@
   (html-email-base
     (html
       (:p :style *style-p*
-       "Hi " (str (getf user :name)) ",")
+       "Hi " (str (escape-text (getf user :name))) ",")
 
       (:p :style *style-p*
        "Here are some "
@@ -334,13 +334,13 @@
                   :alt typestring
                   :style "width: 1.47em; height: 1.47em; margin-right: 0.3em;")
             (:h3 :style "font-size: 1.1em; margin-bottom: 0.3em; display: inline;"
-              (:a :href url
+              (:a :href (escape-attr url)
                   :style "color: #5c8a2f; font-weight: bold; text-decoration: none;"
-                  (str it))))))
+                  (str (escape-text it)))))))
       (:div :style "margin-bottom: 1em;"
         (htm
           (str (s+ typestring "ed by "))
-          (str (getf author :name))
+          (str (escape-text (getf author :name)))
           (awhen distance
             (htm
               (:span :style "font-size: 0.8em;"

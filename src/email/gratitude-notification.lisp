@@ -114,9 +114,9 @@ gratitude-url
   (html-email-base
     (html
       (:p :style *style-p*
-          (str author-name)
+          (str (escape-text author-name))
             " has shared a statement of gratitude about "
-                (str (or (getf recipient :group-name) "you"))
+                (str (escape-text (or (getf recipient :group-name) "you")))
                 " on Kindista.")
 
       (str (email-action-button gratitude-url "View on Kindista"))

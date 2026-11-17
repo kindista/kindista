@@ -464,7 +464,7 @@
         (s+ newtext "...")
         (html
           (str (if email
-                 newtext
+                 (escape-text newtext)
                  (html-text newtext)))
           "..."
           (when see-more
@@ -854,22 +854,16 @@
         (aif plural-form it (strcat singular "s"))))))
 
 (defun highlight-stems-in-text (list-of-stems text)
-  (let* ((text (copy-seq text))
-         (words (remove-duplicates
-                  (split " "
-                         (ppcre:regex-replace-all
-                           *multispace-scanner*
-                           (ppcre:regex-replace-all *nonword-scanner*
-                                                    text
-                                                    " ")
-                           " "))
-                  :test #'string=)))
-
-     (dolist (word words)
-       (when (find (stem word) list-of-stems :test #'equalp)
-         (setf text
-               (regex-replace-all word
-                                  text
-                                  (html (:span :class "highlight" (str word)))))))
-    text))
+  "Escape TEXT for HTML and wrap words whose stem is in LIST-OF-STEMS in a
+   highlight span.  Entities produced by escaping are never matched."
+  (regex-replace-all
+    "&[#a-zA-Z0-9]+;|\\w+"
+    (escape-text text)
+    (lambda (match)
+      (if (or (char= (char match 0) #\&)
+              (not (find (stem (string-downcase match)) list-of-stems
+                        :test #'equalp)))
+        match
+        (html (:span :class "highlight" (str match)))))
+    :simple-calls t))
 

@@ -130,12 +130,12 @@
   (html-email-base
     (html
       (:p :style *style-p*
-       "Hi " (str name) ",")
+       "Hi " (str (escape-text name)) ",")
 
       (:p :style *style-p*
        "You have sucessfully updated your Kindista communication preferences"
        (when groupname
-         (htm " for " (:strong (str groupname))))
+         (htm " for " (:strong (str (escape-text groupname)))))
        ".")
 
       (awhen (getf preferences :subscribed)
@@ -146,7 +146,7 @@
            " to receive the following notifications from Kindista:")
           (:ul
             (dolist (item (getf preferences :subscribed))
-              (htm (:li (str item)))))))
+              (htm (:li (str (escape-text item))))))))
 
       (awhen (getf preferences :unsubscribed)
         (htm
@@ -158,7 +158,7 @@
            " be receiving the following notifications from Kindista:")
           (:ul
             (dolist (item (getf preferences :unsubscribed))
-              (htm (:li (str item)))))))
+              (htm (:li (str (escape-text item))))))))
 
       (:p :style *style-p*
          "Please contact us immediately if you did not recently update your communication preferences "

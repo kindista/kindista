@@ -158,7 +158,7 @@
   (html-email-base
     (html
       (:p :style *style-p*
-        (:strong (str (s+ subject ":"))))
+        (:strong (str (escape-text (s+ subject ":")))))
 
       (str (email-action-button url "See Message"))
 

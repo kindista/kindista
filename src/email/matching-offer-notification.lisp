@@ -102,11 +102,11 @@
     (html-email-base
       (html
         (:p :style *style-p*
-          "Hi " (str (db (getf request :by) :name)) ",")
+          "Hi " (str (escape-text (db (getf request :by) :name))) ",")
 
         (:p :style *style-p*
            "Great news! Someone just posted an "
-           (:a :href offer-link "offer")
+           (:a :href (escape-attr offer-link) "offer")
            " that matches your request.")
 
         (:p :style *style-p*
@@ -120,9 +120,9 @@
                                                          :email-p t))))
 
           (:tr (:td :style (s+ "padding: 4px 12px; text-align: right;")
-                 (:a :href offer-link "see more details")
+                 (:a :href (escape-attr offer-link) "see more details")
                  " or "
-                 (:a :href (s+ offer-link "/reply") "ask to receive this"))))
+                 (:a :href (escape-attr (s+ offer-link "/reply")) "ask to receive this"))))
 
         (:p :style *style-p*
            "This offer matches your request:")
@@ -131,14 +131,14 @@
                 :style *style-quote-box*
           (awhen (getf request :title)
             (htm (:tr (:td :style "padding: 4px 12px;"
-                        (:a :href request-link (str it))))))
+                        (:a :href (escape-attr request-link) (str (escape-text it)))))))
           (:tr (:td :style "padding: 4px 12px;"
-                 (str (getf request :details))))
+                 (str (html-text (getf request :details)))))
           (:tr (:td :style (s+ "padding: 4px 12px;")
                 (:span
                   (:strong "matchmaker terms:  ")
                   (str (dolist (term match-terms)
-                         (htm (str term))
+                         (htm (str (escape-text term)))
                          (unless (eql term (car (last match-terms)))
                            (htm " · "))))))))
 
@@ -149,5 +149,5 @@
         (:p :style (s+ *style-p* " font-size: 0.85em;")
           "If you no longer wish to receive notifications regarding this request, you can change your matchmaker notification preferences here:"
          (:br)
-         (:a :href request-link (str request-link)))))))
+         (:a :href (escape-attr request-link) (str (escape-text request-link))))))))
 

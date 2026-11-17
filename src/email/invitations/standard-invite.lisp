@@ -139,7 +139,7 @@ rsvp-url
     (html
       (when invitee-name
         (htm (:p :style *style-p*
-              "Hi " (str invitee-name) "," )) )
+              "Hi " (str (escape-text invitee-name)) "," )) )
 
       (when auto-reminder
         (htm
@@ -148,11 +148,11 @@ rsvp-url
               "soon.")))
 
       (:p :style *style-p*
-        (str from)
+        (str (escape-text from))
         " has invited you to join "
 
         (awhen group-name
-          (htm "the " (:strong (str it)) " group on "))
+          (htm "the " (:strong (str (escape-text it))) " group on "))
         "Kindista, the social network for building "
         "community and sharing skills, tools and other local resources. ")
 
@@ -163,7 +163,7 @@ rsvp-url
                       :style *style-quote-box*
                 (:tr (:td :style "padding: 4px 12px;"
 
-                      (str from) " shared a statement of gratitude about you:"
+                      (str (escape-text from)) " shared a statement of gratitude about you:"
                       (:br)
                       (:strong "\"" (str (email-text it)) "\""))))
               (:p :style *style-p*
@@ -174,12 +174,12 @@ rsvp-url
                        :style *style-quote-box*
                  (:tr (:td :style "padding: 4px 12px;"
 
-                       (str from) " says:"
+                       (str (escape-text from)) " says:"
                        (:br)
-                       "\"" (str (email-text it)) "\""))))))
+                       "\"" (str (email-text-from-mixed it)) "\""))))))
 
       (:p :style *style-p*
-        (str from)
+        (str (escape-text from))
         (str (if host-reminder
                " is reminding you to join"
                " sent you an invitation"))
@@ -193,7 +193,7 @@ rsvp-url
       (:p :style *style-p*
         "Already on Kindista? "
         "Please click on this link or copy and paste it into your browser"
-        " to add this email address (" (str to)
+        " to add this email address (" (str (escape-text to))
         ") to your Kindista account:"
         (:a :href (s+ *email-url* "settings/communication?edit=email#email")
             (str (s+ *email-url* "settings/communication?edit=email#email")))))))

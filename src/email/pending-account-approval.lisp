@@ -60,7 +60,7 @@ Thanks for sharing your gifts with us!
 (html-email-base
   (html
     (:p :style *style-p*
-      "Hi " (str name) ","
+      "Hi " (str (escape-text name)) ","
       (:br)
       "We have approved your Kindista account. Any items you have posted should now be visible on the site. You may now use it to contact other Kindista members. "
       "We trust you; please be considerate and respectful of our community.")

@@ -59,11 +59,11 @@
       (:p :style *style-p*
        (:h2 "New Kindista Blog Comment"))
 
-      (:p :style *style-p* "Blog post title: " (str blog-title))
+      (:p :style *style-p* "Blog post title: " (str (escape-text blog-title)))
 
-      (:p :style *style-p* "Comment posted by: " (str by))
+      (:p :style *style-p* "Comment posted by: " (str (escape-text by)))
 
-      (:p :style *style-p* "Text: " (str text))
+      (:p :style *style-p* "Text: " (str (email-text text)))
 
       (str (email-action-button blog-url "Review and Respond"))
 )))

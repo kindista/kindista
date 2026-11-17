@@ -65,14 +65,14 @@ next to this email address (" to
        "To validate this email address, click on this link or copy and paste "
        "it into your browser:")
       (:p :style *style-p*
-        (:a :href (url-compose (s+ *email-url* "settings/communication")
-                               "invitation-id" id
-                               "token" token
-                               "email" to)
-                  (str (url-compose (s+ *email-url* "settings/communication")
+        (:a :href (escape-attr (url-compose (s+ *email-url* "settings/communication")
+                                            "invitation-id" id
+                                            "token" token
+                                            "email" to))
+                  (str (escape-text (url-compose (s+ *email-url* "settings/communication")
                                     "invitation-id" id
                                     "token" token
-                                    "email" to))))
+                                    "email" to)))))
 
 
       (:p :style *style-p*
@@ -83,7 +83,7 @@ next to this email address (" to
        (:a :href (s+ *email-url* "settings/communication")
            "communications settings")
        ", click on the \"activate\" link next to this email address("
-       (str to)
+       (str (escape-text to))
        ") and enter your activation code.")
 
       (:p :style *style-p*

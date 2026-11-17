@@ -100,15 +100,15 @@ reply-url
   (html-email-base
     (html
       (:p :style *style-p*
-          (str requestor-name)
+          (str (escape-text requestor-name))
           " is requesting to join your group, "
-          (str group-name)
+          (str (escape-text group-name))
           ", on Kindista.")
 
       (:p :style *style-p*
         "You can approve or deny this request here:"
         (:br)
-        (:a :href reply-url (str reply-url)))
+        (:a :href (escape-attr reply-url) (str (escape-text reply-url))))
 
       (:p :style *style-p* "Thank you for sharing your gifts with us!")
 

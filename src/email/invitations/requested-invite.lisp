@@ -84,7 +84,7 @@ Thanks for sharing your gifts with us!
 (html-email-base
   (html
     (:p :style *style-p*
-      "Hi " (str name) ","
+      "Hi " (str (escape-text name)) ","
     (:p :style *style-p*
       (str
         (if auto-reminder
@@ -98,7 +98,7 @@ Thanks for sharing your gifts with us!
              (:tr (:td :style "padding: 4px 12px;"
                      "Personal message from the Kindista crew: "
                       (:br)
-                      "\"" (str (email-text text)) "\"")))))
+                      "\"" (str (email-text-from-mixed text)) "\"")))))
 
     (:p :style *style-p*
       "We are excited for you to join the Kindista community!")
@@ -107,12 +107,12 @@ Thanks for sharing your gifts with us!
       "Please click on this link or copy and paste it into your browser"
       " to create your account: "
       (:br)
-      (:a :href (url-compose (s+ *email-url* "signup")
-                             "email" email
-                             "token" token)
-                (str (url-compose (s+ *email-url* "signup")
-                                  "email" email
-                                  "token" token))))
+      (:a :href (escape-attr (url-compose (s+ *email-url* "signup")
+                                          "email" email
+                                          "token" token))
+                (str (escape-text (url-compose (s+ *email-url* "signup")
+                                               "email" email
+                                               "token" token)))))
     (:p :style *style-p*
       "Please note: some features on Kindista will not be "
       "available until you "

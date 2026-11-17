@@ -59,9 +59,9 @@
 
       (:p :style *style-p* "Feedback ID: " (str id))
 
-      (:p :style *style-p* "Posted by: " (str by))
+      (:p :style *style-p* "Posted by: " (str (escape-text by)))
 
-      (:p :style *style-p* "Text: " (str text))
+      (:p :style *style-p* "Text: " (str (email-text text)))
 
       (str (email-action-button feedback-url "Review and Respond"))
 )))

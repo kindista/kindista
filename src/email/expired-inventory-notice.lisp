@@ -114,7 +114,7 @@
   (message item-description typestring url recipient)
   (html-email-base
     (html
-      (:p :style *style-p* (str message))
+      (:p :style *style-p* (str (escape-text message)))
 
       (str (email-blockquote item-description))
 
@@ -220,7 +220,7 @@
   (message typestring count url recipient)
   (html-email-base
     (html
-      (:p :style *style-p* (str message))
+      (:p :style *style-p* (str (escape-text message)))
 
 
       (str (email-action-button url (s+ "Review your expired "

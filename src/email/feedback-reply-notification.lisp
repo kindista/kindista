@@ -54,9 +54,9 @@
       (:p :style *style-p*
        (:h2 "A reply has been posted to feedback you left on Kindista"))
 
-      (:p :style *style-p* "Posted by: " (str by))
+      (:p :style *style-p* "Posted by: " (str (escape-text by)))
 
-      (:p :style *style-p* "Text: " (str text))
+      (:p :style *style-p* "Text: " (str (email-text text)))
 
       (str (email-action-button feedback-url "View Feedback and Comment"))
 )))

@@ -53,7 +53,7 @@ Thank you for sharing your gifts with us!
   (html-email-base
     (html
       (:p :style *style-p* 
-       "Dear " (str name) ",")
+       "Dear " (str (escape-text name)) ",")
       (:p :style *style-p*
        "This email was sent automatically by Kindista in response to "
        "your request to reset your password.")
@@ -63,12 +63,12 @@ Thank you for sharing your gifts with us!
        "your browser:")
 
       (:p :style *style-p*
-        (:a :href (url-compose (s+ *email-url* "reset")
-                               "token" token
-                               "email" email)
-                  (str (url-compose (s+ *email-url* "reset")
-                                    "token" token
-                                    "email" email))))
+        (:a :href (escape-attr (url-compose (s+ *email-url* "reset")
+                                            "token" token
+                                            "email" email))
+                  (str (escape-text (url-compose (s+ *email-url* "reset")
+                                                 "token" token
+                                                 "email" email)))))
 
 
       (:p :style *style-p*
@@ -77,7 +77,7 @@ Thank you for sharing your gifts with us!
       (:p :style *style-p*
        "Your security code is " (:strong (str (write-to-string token)) ".")
        (:br)
-       "This code will expire " (str expiration) ".")
+       "This code will expire " (str (escape-text expiration)) ".")
 
       (:p :style *style-p*
         "Thank you for sharing your gifts with us! ")

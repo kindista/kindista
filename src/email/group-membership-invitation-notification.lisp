@@ -93,9 +93,9 @@
     (html
 
       (:p :style *style-p*
-          (str host-name)
+          (str (escape-text host-name))
             " has invited you to join their group, "
-            (str group-name)
+            (str (escape-text group-name))
             ", on Kindista.")
 
       (str (email-action-button group-url (s+ "Join " group-name)))

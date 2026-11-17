@@ -51,15 +51,15 @@
     (html
       (:p :style *style-p*
        "New Kindista user, "
-       (str (getf user :name))
+       (str (escape-text (getf user :name)))
        " (ID:"
        userid
        "), posted a new offer." )
 
-      (:h2 (str (getf offer :title)))
+      (:h2 (str (escape-text (getf offer :title))))
 
       (:p :style *style-p*
-       (str (getf offer :details)))
+       (str (html-text (getf offer :details))))
 
       (str (email-action-button (strcat *email-url* "admin/pending-accounts")
                                 "Review Account for Approval"))

@@ -70,17 +70,32 @@
 (defun person-email-link (id)
   (awhen (db id)
     (html
-      (:a :href (strcat *email-url*
-                        (if (eql (getf it :type) :person)
-                          "people/"
-                          "groups/")
-                        (username-or-id id))
-          (str (getf it :name))))))
+      (:a :href (escape-attr (strcat *email-url*
+                                     (if (eql (getf it :type) :person)
+                                       "people/"
+                                       "groups/")
+                                     (username-or-id id)))
+          (str (escape-text (getf it :name)))))))
 
 (defun email-text (string)
-  (if string
-    (regex-replace-all "\\n" string "<br>")
-    ""))
+  "STRING (plain user text) for an HTML email: escaped, newlines -> <br>."
+  (html-text (or string "")))
+
+(defun unescape-html (string)
+  "Undo hunchentoot's escape-for-html (for text some code paths stored
+   escaped)."
+  (when string
+    (let ((s string))
+      (loop for (from . to) in '(("&lt;" . "<") ("&gt;" . ">") ("&quot;" . "\"")
+                                 ("&#039;" . "'") ("&amp;" . "&"))
+            do (setf s (regex-replace-all from s to)))
+      s)))
+
+(defun email-text-from-mixed (string)
+  "Like email-text for text that may already have been escaped before it was
+   stored (invitation messages from the group invite form are escaped on
+   input; other invitations are not).  Normalizes so it is escaped once."
+  (email-text (unescape-html string)))
 
 (defparameter *notification-types*
   '(:notify-blog
@@ -115,14 +130,14 @@
   (html
     (:table :cellspacing "0" :cellpadding "0"
      (:td :class "button" :style style
-       (:a :href url
+       (:a :href (escape-attr url)
            :style *style-button-link*
         (:span :style "color:#ffffff!important;
                        font-weight: bold;
                        cursor: pointer;
                        text-shadow: 1px 1px 2px rgba(0,0,0,0.4); "
          (awhen image (str it))
-         (str message)))))))
+         (str (escape-text message))))))))
 
 (defun no-reply-notice
   (&optional (instructions "do so from their profile on Kindista.org"))
@@ -188,12 +203,14 @@ notification-description
   (:p :style (s+ *style-p* " font-size: 0.85em;")
     "Why am I receiving this? "
     "In your Kindista communications settings, you are subscribed to receive "
-    (str notification-description)
+    (str (escape-text notification-description))
     ". "
     "If you no longer wish to receive "
-    (str (or detailed-notification-description notification-description))
+    (str (escape-text (or detailed-notification-description
+                          notification-description)))
     ", you may "
-    (:a :href (unsubscribe-url email-address unsubscribe-code groupid unsub-type)
+    (:a :href (escape-attr
+                (unsubscribe-url email-address unsubscribe-code groupid unsub-type))
         :style *style-a*
         "unsubscribe")
     ".")))

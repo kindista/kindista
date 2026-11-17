@@ -80,19 +80,21 @@
                  ((eq (getf log-event :action) :gave)
                   (gift-text :html-p html-p))
                  ((not log-event)
-                  (s+ event-actor-name
-                      " sent you a message about "
-                      (cond
-                        ((eql inventory-by userid) "your ")
-                        ((eql inventory-by event-actor-id) "their ")
-                        (t (s+ (db inventory-by :name) "'s "))) ;if it's a group
-                      on-type-string
-                      (unless title-p ":")))
+                  (funcall (if html-p #'escape-text #'identity)
+                    (s+ event-actor-name
+                        " sent you a message about "
+                        (cond
+                          ((eql inventory-by userid) "your ")
+                          ((eql inventory-by event-actor-id) "their ")
+                          (t (s+ (db inventory-by :name) "'s "))) ;if it's a group
+                        on-type-string
+                        (unless title-p ":"))))
                  (t (transaction-action-text
                       log-event
                       transaction
                       on-item
                       :userid userid
+                      :escape-names html-p
                       :inventory-descriptor (case on-type
                                               (:offer "an offer")
                                               (:request "a request")))))))
@@ -164,7 +166,9 @@
    transaction-url
    &key (html-p nil)
 
-   &aux (text (strcat*
+   &aux (giver-name (if html-p (escape-text giver-name) giver-name))
+        (recipient-name (if html-p (escape-text recipient-name) recipient-name))
+        (text (strcat*
                  giver-name
                  " has indicated that they have given "
                  recipient-name
@@ -172,7 +176,7 @@
                  #\linefeed #\linefeed
                  "Please "
                  (if html-p
-                   (html (:a :href transaction-url "confirm"))
+                   (html (:a :href (escape-attr transaction-url) "confirm"))
                    (s+ "go to " transaction-url " and confirm"))
                  " that you have received this gift and post a statement of gratitude to let other Kindistas know that "
                  giver-name
@@ -249,9 +253,11 @@
         groupid)
   (html-email-base
     (html
-      (:p :style *style-p* (str (email-text text)))
+      ;; TEXT is built as HTML by notification-text (:html-p t): names are
+      ;; escaped there, so only convert newlines here.
+      (:p :style *style-p* (str (regex-replace-all "\\n" (or text "") "<br>")))
 
-      (:p :style *style-p* (str inventory-author-and-type) ":")
+      (:p :style *style-p* (str (escape-text inventory-author-and-type)) ":")
 
       (:table :cellspacing 0 :cellpadding 0
               :style *style-quote-box*
@@ -286,8 +292,8 @@
      ;   (str url)))
 
       (:p :style *style-p*
-       (str deactivation-text)
-       (:strong (:a :href deactivation-link "Deactivate it.")))
+       (str (escape-text deactivation-text))
+       (:strong (:a :href (escape-attr deactivation-link) "Deactivate it.")))
 
       (str
         (unsubscribe-notice-ps-html

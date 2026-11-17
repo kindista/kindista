@@ -74,7 +74,7 @@
   (html-email-base
     (html
       (:p :style *style-p*
-        "Hi " (str name) ",")
+        "Hi " (str (escape-text name)) ",")
 
       (:p :style *style-p*
        "We're writing to let you know that the Kindista invitation"
@@ -84,7 +84,7 @@
 
       (:ul
         (dolist (email email-list)
-          (htm (:li (str email)))))
+          (htm (:li (str (escape-text email))))))
 
       (:p :style *style-p*
         "You can send them another invitation or delete the invitation if you don't think "
