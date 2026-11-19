@@ -1367,12 +1367,25 @@
            (see-other (referer)))
 
           ((post-parameter "confirm-new-admin")
-           (if (< (length (getf group :admins)) 4)
-             (add-group-admin (parse-integer (post-parameter "item-id")) id)
-             (flash (s+ "This account already has the maximum of four administrators. "
-                        "If you would like to add an additional admin for this account, one "
-                        "of the current admins must first revoke their admin privileges.")
-                    :error t))
+           (let* ((raw-id (post-parameter "item-id"))
+                  (new-admin (and raw-id
+                                  (scan +number-scanner+ raw-id)
+                                  (parse-integer raw-id))))
+             (cond
+               ;; The new admin must be a person who is currently a (non-admin)
+               ;; member of this group.  Group :members never includes admins,
+               ;; so this also rejects people who are already admins.
+               ((not (and new-admin
+                          (eql (db new-admin :type) :person)
+                          (member new-admin (getf group :members))))
+                (flash "You can only make a current member of this group an admin."
+                       :error t))
+               ((>= (length (getf group :admins)) 4)
+                (flash (s+ "This account already has the maximum of four administrators. "
+                           "If you would like to add an additional admin for this account, one "
+                           "of the current admins must first revoke their admin privileges.")
+                       :error t))
+               (t (add-group-admin new-admin id))))
            (see-other (url-compose "/settings/admin-roles"
                                    "groupid" id)))
 
