@@ -41,7 +41,7 @@
                                                  :auto-reminder auto-reminder
                                                  :text text))))
 
-(defun requested-invite-email-text (token name email &key text auto-reminder)
+(defun requested-invite-email-text (token name email &key text auto-reminder &aux (text (unescape-html text)))
 (s+ "Hi " name ",
 
 "

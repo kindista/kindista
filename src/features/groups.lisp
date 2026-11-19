@@ -1220,8 +1220,10 @@
                                                             (getf plist :email))
                                                         duplicate-invites)
                                                 :test #'equalp))
-                   (text (awhen (post-parameter-string "text")
-                           (escape-for-html it))))
+                   ;; Store the raw text. It is escaped when rendered in
+                   ;; HTML (email-text-from-mixed / escape-text) and sent as-is
+                   ;; in plain-text emails.
+                   (text (post-parameter-string "text")))
 
               (dolist (invite duplicate-invites)
                 (resend-invitation (getf invite :id)

@@ -560,7 +560,7 @@
               (htm (:p "Edit your message for this invitation (optional)."))
               (htm (:p "Include a personal message with this invitation (optional).")))
             (:textarea :rows "6" :name "text" :placeholder "Enter your message here..."
-             (str (escape-text message)))
+             (str (escape-text (unescape-html message)))) ; legacy values were stored escaped
 
             (:p
               (:button :type "submit" :class "cancel" :name "cancel" "Cancel") 

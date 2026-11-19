@@ -85,7 +85,8 @@
                                                       gratitude)
                                          :auto-reminder auto-reminder)))
 
-(defun invitation-email-text (to sender &key invitee-name rsvp-url group-name gratitude text auto-reminder host-reminder)
+(defun invitation-email-text (to sender &key invitee-name rsvp-url group-name gratitude text auto-reminder host-reminder
+                              &aux (text (unescape-html text))) ; legacy group invites were stored escaped
   (strcat*
 (when invitee-name
   (strcat "Hi " invitee-name "," #\linefeed #\linefeed))
